@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
@@ -103,6 +103,101 @@
             background: var(--brand-red);
             color: #ffffff;
             border-color: var(--brand-red);
+        }
+
+        .reviews-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .review-summary {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .review-score-big {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--brand-red);
+            line-height: 1;
+        }
+
+        .review-stars {
+            display: flex;
+            gap: 4px;
+        }
+
+        .review-star-btn {
+            border: none;
+            background: transparent;
+            color: #d1d5db;
+            font-size: 1.55rem;
+            cursor: pointer;
+            line-height: 1;
+            transition: transform 0.15s, color 0.15s;
+        }
+
+        .review-star-btn:hover,
+        .review-star-btn.active {
+            color: #f59e0b;
+            transform: scale(1.08);
+        }
+
+        .review-form {
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-subtle);
+            margin-bottom: 18px;
+        }
+
+        .review-form textarea {
+            width: 100%;
+            min-height: 88px;
+            resize: vertical;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin: 10px 0;
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font: inherit;
+        }
+
+        .review-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .review-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            background: var(--bg-surface);
+        }
+
+        .review-item-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .review-user {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .review-comment {
+            margin-top: 8px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            white-space: pre-wrap;
         }
 
         .nav-brand {
@@ -836,10 +931,10 @@
     <!-- Header & Navigation -->
     <header class="top-navbar">
         <div class="nav-left">
-            <a href="index.html" class="nav-back-btn" id="btn-back">
+            <a href="/index.html" class="nav-back-btn" id="btn-back">
                 ← <span>Khám phá</span>
             </a>
-            <a href="index.html" class="nav-brand">
+            <a href="/index.html" class="nav-brand">
                 🍽️ Smart<span>Dining</span>
             </a>
         </div>
@@ -860,7 +955,7 @@
     <main class="detail-container">
         <!-- Breadcrumbs -->
         <nav class="breadcrumb-row" aria-label="Breadcrumb">
-            <a href="index.html">Trang chủ</a>
+            <a href="/index.html">Trang chủ</a>
             <span>/</span>
             <span id="breadcrumb-cuisine">Nhà hàng</span>
             <span>/</span>
@@ -1036,6 +1131,43 @@
                         <!-- JS renders grouped menus here -->
                     </div>
                 </section>
+
+                <section class="reviews-card" id="reviews" aria-label="Đánh giá nhà hàng">
+                    <div class="section-heading-row">
+                        <h2 class="section-title">⭐ Đánh giá của khách hàng</h2>
+                        <span id="review-summary-count" style="font-size:0.86rem;color:var(--text-muted);font-weight:600;">0 đánh giá</span>
+                    </div>
+
+                    <div class="review-summary">
+                        <div class="review-score-big" id="review-summary-score">0.0</div>
+                        <div>
+                            <div id="review-summary-stars" style="color:#f59e0b;font-size:1.1rem;"></div>
+                            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">Điểm trung bình từ khách hàng</div>
+                        </div>
+                    </div>
+
+                    <form class="review-form" id="review-form" onsubmit="submitReview(event)">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                            <strong id="review-form-title">Viết đánh giá của bạn</strong>
+                            <div class="review-stars" id="review-star-buttons" aria-label="Chọn số sao">
+                                <button type="button" class="review-star-btn" data-rating="1" onclick="selectReviewRating(1)">★</button>
+                                <button type="button" class="review-star-btn" data-rating="2" onclick="selectReviewRating(2)">★</button>
+                                <button type="button" class="review-star-btn" data-rating="3" onclick="selectReviewRating(3)">★</button>
+                                <button type="button" class="review-star-btn" data-rating="4" onclick="selectReviewRating(4)">★</button>
+                                <button type="button" class="review-star-btn" data-rating="5" onclick="selectReviewRating(5)">★</button>
+                            </div>
+                        </div>
+                        <textarea id="review-comment" maxlength="2000" placeholder="Chia sẻ trải nghiệm của bạn về món ăn, phục vụ và không gian..."></textarea>
+                        <div style="display:flex;justify-content:flex-end;gap:8px;">
+                            <button type="button" id="review-delete-btn" onclick="deleteMyReview()" style="display:none;padding:9px 14px;border:1px solid #fecaca;border-radius:8px;background:#fff1f2;color:#be123c;font-weight:700;cursor:pointer;">Xóa đánh giá</button>
+                            <button type="submit" id="review-submit-btn" style="padding:9px 16px;border:none;border-radius:8px;background:#e11d48;color:#fff;font-weight:700;cursor:pointer;">Gửi đánh giá</button>
+                        </div>
+                    </form>
+
+                    <div class="review-list" id="review-list">
+                        <div style="color:var(--text-muted);font-size:0.86rem;">Đang tải đánh giá...</div>
+                    </div>
+                </section>
             </div>
 
             <!-- Sidebar: Mini Map & About -->
@@ -1075,7 +1207,7 @@
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <!-- Offline Fallback Data -->
-    <script src="js/venues-data.js"></script>
+    <script src="/js/venues-data.js"></script>
 
     <script>
         // State variables
@@ -1087,6 +1219,182 @@
         let searchQuery = '';
         let miniMap = null;
         let userPos = { lat: 10.776889, lng: 106.700806 }; // Default Q1
+        let selectedReviewRating = 0;
+        let myExistingReview = null;
+
+        function getReviewAuth() {
+            let user = null;
+            try {
+                user = JSON.parse(localStorage.getItem('smart_dining_user') || 'null');
+            } catch (_) {}
+            const token = localStorage.getItem('access_token') || localStorage.getItem('smart_dining_token') || localStorage.getItem('auth_token');
+            return { user, token };
+        }
+
+        function selectReviewRating(rating) {
+            selectedReviewRating = Number(rating);
+            document.querySelectorAll('.review-star-btn').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.rating) <= selectedReviewRating);
+            });
+        }
+
+        function escapeReviewText(value) {
+            const div = document.createElement('div');
+            div.textContent = value == null ? '' : String(value);
+            return div.innerHTML;
+        }
+
+        async function loadRestaurantReviews(restaurantId) {
+            const listEl = document.getElementById('review-list');
+            try {
+                const res = await fetch(`/api/reviews/restaurant/${restaurantId}?page=1&limit=50`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                const avg = Number(data.avg_rating || 0);
+                const total = Number(data.total_reviews || 0);
+                document.getElementById('review-summary-score').textContent = avg.toFixed(1);
+                document.getElementById('review-summary-count').textContent = `${total} đánh giá`;
+                document.getElementById('review-summary-stars').textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
+
+                if (!Array.isArray(data.items) || data.items.length === 0) {
+                    listEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.86rem;">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ trải nghiệm!</div>';
+                } else {
+                    listEl.innerHTML = data.items.map(review => {
+                        const userName = review.user?.full_name || 'Người dùng';
+                        const rating = Number(review.rating || 0);
+                        const comment = review.comment?.trim() || 'Người dùng không để lại nhận xét.';
+                        const date = review.created_at ? new Date(review.created_at).toLocaleDateString('vi-VN') : '';
+                        return `
+                            <article class="review-item">
+                                <div class="review-item-head">
+                                    <div>
+                                        <div class="review-user">${escapeReviewText(userName)}</div>
+                                        <div style="color:#f59e0b;margin-top:3px;">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</div>
+                                    </div>
+                                    <small style="color:var(--text-muted);">${escapeReviewText(date)}</small>
+                                </div>
+                                <div class="review-comment">${escapeReviewText(comment)}</div>
+                            </article>
+                        `;
+                    }).join('');
+                }
+            } catch (err) {
+                listEl.innerHTML = '<div style="color:#ef4444;font-size:0.86rem;">Không thể tải đánh giá. Vui lòng thử lại.</div>';
+                console.warn('[Reviews] Không thể tải danh sách:', err);
+            }
+
+            await loadMyReview(restaurantId);
+        }
+
+        async function loadMyReview(restaurantId) {
+            const { user, token } = getReviewAuth();
+            const deleteBtn = document.getElementById('review-delete-btn');
+            const submitBtn = document.getElementById('review-submit-btn');
+            const formTitle = document.getElementById('review-form-title');
+            myExistingReview = null;
+
+            if (!user?.id || !token) {
+                formTitle.textContent = 'Đăng nhập để viết đánh giá';
+                submitBtn.textContent = 'Đăng nhập';
+                deleteBtn.style.display = 'none';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/reviews/restaurant/${restaurantId}/my-review?user_id=${user.id}`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (res.status === 401 || res.status === 403) {
+                    formTitle.textContent = 'Phiên đăng nhập không hợp lệ';
+                    submitBtn.textContent = 'Đăng nhập lại';
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                myExistingReview = await res.json();
+                if (myExistingReview) {
+                    selectedReviewRating = Number(myExistingReview.rating);
+                    selectReviewRating(selectedReviewRating);
+                    document.getElementById('review-comment').value = myExistingReview.comment || '';
+                    formTitle.textContent = 'Cập nhật đánh giá của bạn';
+                    submitBtn.textContent = 'Lưu thay đổi';
+                    deleteBtn.style.display = 'inline-block';
+                } else {
+                    selectReviewRating(0);
+                    document.getElementById('review-comment').value = '';
+                    formTitle.textContent = 'Viết đánh giá của bạn';
+                    submitBtn.textContent = 'Gửi đánh giá';
+                    deleteBtn.style.display = 'none';
+                }
+            } catch (err) {
+                console.warn('[Reviews] Không thể tải đánh giá của tôi:', err);
+            }
+        }
+
+        async function submitReview(event) {
+            event.preventDefault();
+            const { user, token } = getReviewAuth();
+            if (!user?.id || !token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            if (selectedReviewRating < 1 || selectedReviewRating > 5) {
+                showToast('Vui lòng chọn từ 1 đến 5 sao.');
+                return;
+            }
+
+            const submitBtn = document.getElementById('review-submit-btn');
+            submitBtn.disabled = true;
+            try {
+                const url = myExistingReview
+                    ? `/api/reviews/${myExistingReview.id}`
+                    : '/api/reviews';
+                const method = myExistingReview ? 'PUT' : 'POST';
+                const body = myExistingReview
+                    ? { user_id: user.id, rating: selectedReviewRating, comment: document.getElementById('review-comment').value.trim() }
+                    : { restaurant_id: currentRestaurant.id, user_id: user.id, rating: selectedReviewRating, comment: document.getElementById('review-comment').value.trim() };
+
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify(body)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+                showToast(myExistingReview ? 'Đã cập nhật đánh giá!' : 'Cảm ơn bạn đã gửi đánh giá!');
+                await loadRestaurantReviews(currentRestaurant.id);
+            } catch (err) {
+                showToast(err.message || 'Không thể lưu đánh giá.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteMyReview() {
+            const { user, token } = getReviewAuth();
+            if (!myExistingReview || !user?.id || !token) return;
+            if (!confirm('Bạn có chắc muốn xóa đánh giá này?')) return;
+
+            try {
+                const res = await fetch(`/api/reviews/${myExistingReview.id}?user_id=${user.id}`, {
+                    method: 'DELETE',
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+                showToast('Đã xóa đánh giá.');
+                selectedReviewRating = 0;
+                selectReviewRating(0);
+                document.getElementById('review-comment').value = '';
+                await loadRestaurantReviews(currentRestaurant.id);
+            } catch (err) {
+                showToast(err.message || 'Không thể xóa đánh giá.', 'error');
+            }
+        }
 
         // 1. Theme Toggle
         function initTheme() {
@@ -1276,6 +1584,7 @@
         // 7. Render Restaurant Data to DOM
         function renderRestaurant(r) {
             currentRestaurant = r;
+            loadRestaurantReviews(r.id);
             document.title = `${r.name} - Chi Tiết Nhà Hàng | Smart Dining`;
 
             // Breadcrumbs

@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử tự động cho Task TSK-37:
 Xây dựng Bộ kiểm tra Giờ mở cửa hoạt động thực tế (BR-03 / PBI-11)
 Module 4: Lọc, gợi ý và xếp hạng nhà hàng

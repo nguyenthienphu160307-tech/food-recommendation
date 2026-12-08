@@ -1,50 +1,38 @@
-"""
-==============================================================================
-ROUTER: QUẢN TRỊ HỆ THỐNG (ADMIN PORTAL ROUTER) - TASK TE9C656 & FR-13
-Bảo vệ toàn diện bằng RBAC: Chỉ tài khoản có Role 'admin' mới được phép truy cập.
-Cung cấp các API:
-- GET /api/admin/stats: Thống kê số liệu KPI tổng quan (Users, Restaurants, Reports)
-- GET /api/admin/users: Danh sách người dùng & Tìm kiếm, phân loại
-- PUT /api/admin/users/{user_id}/status: Khóa / Kích hoạt tài khoản người dùng (BR-07)
-- GET /api/admin/restaurants: Danh sách nhà hàng & Bộ lọc quận/trạng thái (FR-13)
-- POST /api/admin/restaurants: Thêm mới nhà hàng (FR-13)
-- GET /api/admin/restaurants/{restaurant_id}: Xem chi tiết nhà hàng (FR-13)
-- PUT /api/admin/restaurants/{restaurant_id}: Cập nhật toàn diện nhà hàng (FR-13)
-- PUT /api/admin/restaurants/{restaurant_id}/amenities: Cập nhật tiện ích nhà hàng (TE9C663)
-- DELETE /api/admin/restaurants/{restaurant_id}: Xóa vĩnh viễn nhà hàng (FR-13)
-- PUT /api/admin/restaurants/{restaurant_id}/status: Đổi trạng thái hiển thị
-- GET /api/admin/reports: Danh sách báo cáo vi phạm & khiếu nại
-- PUT /api/admin/reports/{report_id}/status: Xử lý báo cáo
-==============================================================================
-"""
-
-from datetime import datetime
+from datetime import datetime, timedelta
 import math
-from typing import Optional, List, Dict, Any
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
 from sqlalchemy import func
+from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.core.rbac import get_current_admin
-from app.models.user import User, UserProfile, Role, UserRole, RevokedToken
 from app.models.restaurant import Restaurant, RestaurantAmenity, RestaurantImage
 from app.models.search import SearchSession
+from app.models.user import RevokedToken, Role, User, UserProfile, UserRole
 
 admin_router = APIRouter(
     prefix="/api/admin",
     tags=["Quản trị hệ thống (Admin Portal)"],
-    dependencies=[Depends(get_current_admin)]  # BẢO VỆ ROUTE: Bắt buộc role 'admin' cho toàn bộ router
+    dependencies=[Depends(get_current_admin)],
 )
 
 
-# ==============================================================================
-# SCHEMAS (Pydantic Models)
-# ==============================================================================
-
 class UpdateUserStatusRequest(BaseModel):
-    status: str = Field(..., description="Trạng thái tài khoản: 'active' hoặc 'locked' (BR-07)")
+    status: str = Field(..., description="Trạng thái tài khoản: 'active' hoặc 'locked'")
     reason: Optional[str] = Field(None, description="Lý do khóa hoặc mở khóa tài khoản")
+
+
+class UpdateUserRequest(BaseModel):
+    full_name: Optional[str] = Field(None, min_length=2, max_length=100)
+    email: Optional[str] = Field(None, max_length=255)
+    phone_number: Optional[str] = Field(None, max_length=20)
+    role: Optional[str] = Field(None, description="Vai trò hệ thống: 'user' hoặc 'admin'")
+    status: Optional[str] = Field(None, description="Trạng thái tài khoản: 'active' hoặc 'locked'")
+    default_address: Optional[str] = Field(None, max_length=255)
+    default_lat: Optional[float] = Field(None, ge=-90.0, le=90.0)
+    default_lng: Optional[float] = Field(None, ge=-180.0, le=180.0)
 
 
 class UpdateRestaurantStatusRequest(BaseModel):
@@ -97,12 +85,8 @@ class UpdateRestaurantRequest(BaseModel):
 
 
 def _format_restaurant_detail(r: Restaurant) -> Dict[str, Any]:
-    """Helper chuẩn hóa định dạng trả về của một nhà hàng"""
-    cover_image = None
-    for img in r.images:
-        if img.is_cover:
-            cover_image = img.image_url
-            break
+    """Chuẩn hóa định dạng dữ liệu chi tiết một nhà hàng."""
+    cover_image = next((img.image_url for img in r.images if img.is_cover), None)
     if not cover_image and r.images:
         cover_image = r.images[0].image_url
 
@@ -129,26 +113,24 @@ def _format_restaurant_detail(r: Restaurant) -> Dict[str, Any]:
             "has_private_room": r.amenities.has_private_room if r.amenities else False,
             "has_outdoor": r.amenities.has_outdoor if r.amenities else False,
             "pet_friendly": r.amenities.pet_friendly if r.amenities else False,
-            "vegetarian_support": r.amenities.vegetarian_support if r.amenities else False
-        }
+            "vegetarian_support": r.amenities.vegetarian_support if r.amenities else False,
+        },
     }
 
 
-# ==============================================================================
-# 1. API THỐNG KÊ TỔNG QUAN (DASHBOARD STATS)
-# ==============================================================================
-
 @admin_router.get(
     "/stats",
-    summary="Lấy số liệu KPI thống kê tổng quan hệ thống cho Admin Dashboard"
+    summary="Lấy số liệu KPI thống kê tổng quan hệ thống cho Admin Dashboard",
 )
 def get_dashboard_stats(
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
     total_users = db.query(func.count(User.id)).scalar() or 0
     active_users = db.query(func.count(User.id)).filter(User.status == "active").scalar() or 0
     locked_users = db.query(func.count(User.id)).filter(User.status == "locked").scalar() or 0
+    week_ago = datetime.utcnow() - timedelta(days=7)
+    new_users_this_week = db.query(func.count(User.id)).filter(User.created_at >= week_ago).scalar() or 0
 
     total_restaurants = db.query(func.count(Restaurant.id)).scalar() or 0
     active_restaurants = db.query(func.count(Restaurant.id)).filter(Restaurant.status == "active").scalar() or 0
@@ -168,9 +150,7 @@ def get_dashboard_stats(
     district_map: Dict[str, int] = {}
     for r in restaurants:
         parts = [p.strip() for p in r.address.split(",")]
-        district = "Khác"
-        if len(parts) >= 2:
-            district = parts[-2]
+        district = parts[-2] if len(parts) >= 2 else "Khác"
         district_map[district] = district_map.get(district, 0) + 1
 
     districts_distribution = [
@@ -185,52 +165,48 @@ def get_dashboard_stats(
                 "total": total_users,
                 "active": active_users,
                 "locked": locked_users,
-                "new_this_week": max(1, int(total_users * 0.15))
+                "new_this_week": new_users_this_week,
             },
             "restaurants": {
                 "total": total_restaurants,
                 "active": active_restaurants,
                 "hidden": hidden_restaurants,
-                "avg_rating": round(float(db.query(func.avg(Restaurant.avg_rating)).scalar() or 4.5), 1)
+                "avg_rating": round(float(db.query(func.avg(Restaurant.avg_rating)).scalar() or 4.5), 1),
             },
             "reports": {
-                "pending": 3,
-                "resolved": 12,
-                "total": 15
+                "pending": sum(1 for r in MOCK_REPORTS if r["status"] == "pending"),
+                "resolved": sum(1 for r in MOCK_REPORTS if r["status"] == "resolved"),
+                "total": len(MOCK_REPORTS),
             },
             "distributions": {
                 "cuisines": cuisines_distribution,
-                "districts": districts_distribution
+                "districts": districts_distribution,
             },
             "admin_info": {
                 "id": admin.id,
                 "email": admin.email,
                 "full_name": admin.profile.full_name if admin.profile else "Quản trị viên",
-                "role": "admin"
-            }
-        }
+                "role": "admin",
+            },
+        },
     }
 
 
-# ==============================================================================
-# 2. QUẢN LÝ NGƯỜI DÙNG & KHÓA/MỞ KHÓA TÀI KHOẢN (FR-14, BR-07 - TE9C678)
-# ==============================================================================
-
 @admin_router.get(
     "/users",
-    summary="Lấy danh sách người dùng kèm bộ lọc, tìm kiếm và phân trang (FR-14 - TE9C678)"
+    summary="Lấy danh sách người dùng kèm bộ lọc, tìm kiếm và phân trang",
 )
 def get_users_list(
     keyword: Optional[str] = Query(None, description="Tìm theo tên, email hoặc SĐT"),
-    search: Optional[str] = Query(None, description="Từ khóa tìm kiếm (alias của keyword)"),
+    search: Optional[str] = Query(None, description="Từ khóa tìm kiếm"),
     status_filter: Optional[str] = Query(None, description="Lọc theo trạng thái: 'active', 'locked'"),
-    status: Optional[str] = Query(None, description="Trạng thái lọc (alias của status_filter)"),
+    status: Optional[str] = Query(None, description="Trạng thái lọc"),
     role_filter: Optional[str] = Query(None, description="Lọc theo vai trò: 'user', 'admin'"),
-    role: Optional[str] = Query(None, description="Vai trò lọc (alias của role_filter)"),
-    page: int = Query(1, ge=1, description="Số trang hiện tại (mặc định 1)"),
-    limit: int = Query(50, ge=1, le=100, description="Số lượng bản ghi mỗi trang (mặc định 50)"),
+    role: Optional[str] = Query(None, description="Vai trò lọc"),
+    page: int = Query(1, ge=1, description="Số trang hiện tại"),
+    limit: int = Query(50, ge=1, le=100, description="Số lượng bản ghi mỗi trang"),
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
     effective_kw = keyword or search
     effective_status = status_filter or status
@@ -244,14 +220,13 @@ def get_users_list(
     if effective_kw:
         kw = f"%{effective_kw.strip()}%"
         query = query.outerjoin(UserProfile).filter(
-            (User.email.ilike(kw)) |
-            (User.phone_number.ilike(kw)) |
-            (UserProfile.full_name.ilike(kw))
+            (User.email.ilike(kw))
+            | (User.phone_number.ilike(kw))
+            | (UserProfile.full_name.ilike(kw))
         )
 
     users = query.order_by(User.id.desc()).all()
 
-    # Thống kê số phiên tìm kiếm đang active của từng user
     session_counts = (
         db.query(SearchSession.user_id, func.count(SearchSession.session_id))
         .filter(SearchSession.status == "active", SearchSession.user_id.isnot(None))
@@ -276,16 +251,17 @@ def get_users_list(
             "full_name": u.profile.full_name if u.profile else "Chưa cập nhật",
             "avatar_url": u.profile.avatar_url if u.profile else None,
             "default_address": u.profile.default_address if u.profile else None,
-            "last_login": u.last_login.strftime("%d/%m/%Y %H:%M") if hasattr(u, "last_login") and u.last_login else None,
+            "default_lat": u.profile.default_lat if u.profile else None,
+            "default_lng": u.profile.default_lng if u.profile else None,
+            "last_login": u.last_login.strftime("%d/%m/%Y %H:%M") if getattr(u, "last_login", None) else None,
             "created_at": u.created_at.strftime("%d/%m/%Y %H:%M") if u.created_at else None,
             "updated_at": u.updated_at.strftime("%d/%m/%Y %H:%M") if u.updated_at else None,
-            "active_sessions_count": active_sessions_map.get(u.id, 0)
+            "active_sessions_count": active_sessions_map.get(u.id, 0),
         })
 
     total_items = len(result)
     start_idx = (page - 1) * limit
-    end_idx = start_idx + limit
-    paginated_data = result[start_idx:end_idx]
+    paginated_data = result[start_idx : start_idx + limit]
     total_pages = math.ceil(total_items / limit) if total_items > 0 else 1
 
     return {
@@ -296,43 +272,176 @@ def get_users_list(
             "page": page,
             "limit": limit,
             "total_pages": total_pages,
-            "total_items": total_items
-        }
+            "total_items": total_items,
+        },
+    }
+
+
+@admin_router.get(
+    "/users/{user_id}",
+    summary="Xem chi tiết người dùng để quản trị",
+)
+def get_user_detail(
+    user_id: int,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Không tìm thấy người dùng.")
+
+    roles = [ur.role.name for ur in target.user_roles if ur.role]
+    profile = target.profile
+    return {
+        "status": "success",
+        "data": {
+            "id": target.id,
+            "email": target.email,
+            "phone_number": target.phone_number,
+            "status": target.status,
+            "role": roles[0] if roles else "user",
+            "roles": roles,
+            "full_name": profile.full_name if profile else "Chưa cập nhật",
+            "avatar_url": profile.avatar_url if profile else None,
+            "default_address": profile.default_address if profile else None,
+            "default_lat": profile.default_lat if profile else None,
+            "default_lng": profile.default_lng if profile else None,
+        },
+    }
+
+
+@admin_router.patch("/users/{user_id}", summary="Cập nhật thông tin và phân quyền người dùng")
+@admin_router.put("/users/{user_id}", summary="Cập nhật thông tin và phân quyền người dùng")
+def update_user(
+    user_id: int,
+    req: UpdateUserRequest,
+    db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Không tìm thấy người dùng.")
+
+    if req.email is not None:
+        email = req.email.strip().lower()
+        if email:
+            duplicate = db.query(User).filter(User.email == email, User.id != user_id).first()
+            if duplicate:
+                raise HTTPException(status_code=400, detail="Email này đã được sử dụng.")
+            target.email = email
+
+    if req.phone_number is not None:
+        phone = req.phone_number.strip() or None
+        if phone:
+            duplicate = db.query(User).filter(User.phone_number == phone, User.id != user_id).first()
+            if duplicate:
+                raise HTTPException(status_code=400, detail="Số điện thoại này đã được sử dụng.")
+        target.phone_number = phone
+
+    if req.status is not None:
+        status_value = req.status.strip().lower()
+        if status_value not in ("active", "locked"):
+            raise HTTPException(status_code=400, detail="Trạng thái phải là 'active' hoặc 'locked'.")
+        target.status = status_value
+        if status_value == "locked":
+            now = datetime.utcnow()
+            active_sessions = db.query(SearchSession).filter(
+                SearchSession.user_id == target.id,
+                SearchSession.status == "active",
+            ).all()
+            for search_session in active_sessions:
+                search_session.status = "closed"
+                search_session.ended_at = now
+                search_session.closed_reason = "account_locked"
+            db.add(RevokedToken(
+                token=f"revoked_user_all_tokens_{target.id}_{now.strftime('%Y%m%d%H%M%S%f')}",
+                token_type="access",
+                user_id=target.id,
+                revoked_at=now,
+            ))
+
+    profile = target.profile
+    if not profile:
+        profile = UserProfile(user_id=target.id, full_name=req.full_name or target.email.split("@")[0])
+        db.add(profile)
+        db.flush()
+
+    if req.full_name is not None:
+        profile.full_name = req.full_name.strip()
+    if req.default_address is not None:
+        profile.default_address = req.default_address.strip() or None
+    if req.default_lat is not None:
+        profile.default_lat = req.default_lat
+    if req.default_lng is not None:
+        profile.default_lng = req.default_lng
+
+    if req.role is not None:
+        role_name = req.role.strip().lower()
+        if role_name not in ("user", "admin"):
+            raise HTTPException(status_code=400, detail="Vai trò phải là 'user' hoặc 'admin'.")
+
+        role = db.query(Role).filter(Role.name == role_name).first()
+        if not role:
+            role = Role(name=role_name, description="Vai trò quản trị" if role_name == "admin" else "Người dùng thông thường")
+            db.add(role)
+            db.flush()
+
+        target.user_roles = [UserRole(user_id=target.id, role_id=role.id)]
+
+    target.updated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(target)
+
+    roles = [ur.role.name for ur in target.user_roles if ur.role]
+    return {
+        "status": "success",
+        "message": "Cập nhật thông tin người dùng thành công.",
+        "data": {
+            "id": target.id,
+            "email": target.email,
+            "phone_number": target.phone_number,
+            "status": target.status,
+            "role": roles[0] if roles else "user",
+            "roles": roles,
+            "full_name": profile.full_name,
+            "avatar_url": profile.avatar_url,
+            "default_address": profile.default_address,
+            "default_lat": profile.default_lat,
+            "default_lng": profile.default_lng,
+        },
     }
 
 
 @admin_router.patch(
     "/users/{user_id}/status",
-    summary="Khóa hoặc Mở khóa tài khoản người dùng & Thu hồi phiên đăng nhập (FR-14, BR-07 - TE9C678)"
+    summary="Khóa hoặc mở khóa tài khoản người dùng",
 )
 @admin_router.put(
     "/users/{user_id}/status",
-    summary="Khóa hoặc Mở khóa tài khoản người dùng theo chính sách vi phạm (BR-07)"
+    summary="Khóa hoặc mở khóa tài khoản người dùng",
 )
 def update_user_status(
     user_id: int,
     req: UpdateUserStatusRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
     new_status = req.status.strip().lower()
     if new_status not in ["active", "locked"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Trạng thái không hợp lệ. Chỉ chấp nhận 'active' hoặc 'locked'."
+            detail="Trạng thái không hợp lệ. Chỉ chấp nhận 'active' hoặc 'locked'.",
         )
 
     target_user = db.query(User).filter(User.id == user_id).first()
     if not target_user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy người dùng với ID={user_id}."
+            detail=f"Không tìm thấy người dùng với ID={user_id}.",
         )
 
     if target_user.id == admin.id and new_status == "locked":
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Không thể tự khóa tài khoản Quản trị viên đang đăng nhập."
+            detail="Không thể tự khóa tài khoản Quản trị viên đang đăng nhập.",
         )
 
     old_status = target_user.status
@@ -342,7 +451,6 @@ def update_user_status(
 
     revoked_sessions_count = 0
     if new_status == "locked":
-        # 1. Thu hồi và đóng toàn bộ SearchSession đang active của người dùng bị khóa
         active_sessions = (
             db.query(SearchSession)
             .filter(SearchSession.user_id == target_user.id, SearchSession.status == "active")
@@ -354,21 +462,20 @@ def update_user_status(
             s.ended_at = now_utc
             s.closed_reason = "account_locked"
 
-        # 2. Ghi nhận thu hồi Token đăng nhập vào bảng RevokedToken
-        revoke_record = RevokedToken(
-            token=f"revoked_user_all_tokens_{target_user.id}_{int(now_utc.timestamp())}",
-            token_type="access",
-            user_id=target_user.id,
-            revoked_at=now_utc
+        db.add(
+            RevokedToken(
+                token=f"revoked_user_all_tokens_{target_user.id}_{now_utc.strftime('%Y%m%d%H%M%S%f')}",
+                token_type="access",
+                user_id=target_user.id,
+                revoked_at=now_utc,
+            )
         )
-        db.add(revoke_record)
 
     db.commit()
     db.refresh(target_user)
 
-    action_text = "Khóa" if new_status == "locked" else "Mở khóa"
     message = (
-        f"Đã khóa tài khoản #{user_id} ({target_user.email}) thành công theo quy tắc BR-07."
+        f"Đã khóa tài khoản #{user_id} ({target_user.email}) thành công."
         if new_status == "locked"
         else f"Đã mở khóa tài khoản #{user_id} ({target_user.email}) thành công."
     )
@@ -381,26 +488,21 @@ def update_user_status(
         "new_status": target_user.status,
         "revoked_sessions_count": revoked_sessions_count,
         "reason": req.reason,
-        "updated_at": target_user.updated_at.strftime("%d/%m/%Y %H:%M") if target_user.updated_at else None
+        "updated_at": target_user.updated_at.strftime("%d/%m/%Y %H:%M") if target_user.updated_at else None,
     }
 
 
-# ==============================================================================
-# 3. QUẢN LÝ NHÀ HÀNG CRUD (RESTAURANT CRUD - FR-13)
-# ==============================================================================
-
 @admin_router.get(
     "/restaurants",
-    summary="Lấy danh sách nhà hàng phục vụ Quản trị viên (FR-13)"
+    summary="Lấy danh sách nhà hàng phục vụ Quản trị viên",
 )
 def get_restaurants_list(
     keyword: Optional[str] = Query(None, description="Tìm theo tên nhà hàng hoặc địa chỉ"),
     status_filter: Optional[str] = Query(None, description="Lọc theo trạng thái: 'active', 'inactive', 'hidden', 'closed'"),
     cuisine_filter: Optional[str] = Query(None, description="Lọc theo loại ẩm thực"),
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """Lấy danh sách nhà hàng kèm thông tin quản lý trạng thái, tiện ích, ảnh bìa."""
     query = db.query(Restaurant)
 
     if status_filter:
@@ -419,35 +521,31 @@ def get_restaurants_list(
     return {
         "status": "success",
         "total": len(result),
-        "data": result
+        "data": result,
     }
 
 
 @admin_router.post(
     "/restaurants",
     status_code=status.HTTP_201_CREATED,
-    summary="Thêm mới nhà hàng vào hệ thống (FR-13)"
+    summary="Thêm mới nhà hàng vào hệ thống",
 )
 def create_restaurant(
     req: CreateRestaurantRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """
-    Thêm mới nhà hàng (POST /api/admin/restaurants):
-    - Nhập tên, địa chỉ, tọa độ GPS, khoảng giá, giờ mở cửa, trạng thái và tiện ích.
-    """
     if req.max_price < req.min_price:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Khoảng giá không hợp lệ: Giá tối đa (max_price) phải lớn hơn hoặc bằng giá tối thiểu (min_price)."
+            detail="Khoảng giá không hợp lệ: Giá tối đa (max_price) phải lớn hơn hoặc bằng giá tối thiểu (min_price).",
         )
 
     norm_status = req.status.lower() if req.status else "active"
     if norm_status not in ["active", "inactive", "hidden", "closed"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Trạng thái không hợp lệ. Chỉ chấp nhận: 'active', 'inactive', 'hidden', 'closed'."
+            detail="Trạng thái không hợp lệ. Chỉ chấp nhận: 'active', 'inactive', 'hidden', 'closed'.",
         )
 
     new_restaurant = Restaurant(
@@ -463,34 +561,34 @@ def create_restaurant(
         open_hours=req.open_hours or "08:00 - 22:00",
         status=norm_status,
         avg_rating=0.0,
-        total_reviews=0
+        total_reviews=0,
     )
     db.add(new_restaurant)
     db.commit()
     db.refresh(new_restaurant)
 
-    # Khởi tạo Tiện ích
     amenities_data = req.amenities or AmenityPayload()
-    new_amenity = RestaurantAmenity(
-        restaurant_id=new_restaurant.id,
-        has_parking=amenities_data.has_parking,
-        has_private_room=amenities_data.has_private_room,
-        has_outdoor=amenities_data.has_outdoor,
-        pet_friendly=amenities_data.pet_friendly,
-        vegetarian_support=amenities_data.vegetarian_support
-    )
-    db.add(new_amenity)
-
-    # Khởi tạo Ảnh bìa nếu có URL
-    if req.image_url:
-        new_img = RestaurantImage(
+    db.add(
+        RestaurantAmenity(
             restaurant_id=new_restaurant.id,
-            image_url=req.image_url,
-            caption="Ảnh đại diện quán",
-            is_cover=True,
-            display_order=0
+            has_parking=amenities_data.has_parking,
+            has_private_room=amenities_data.has_private_room,
+            has_outdoor=amenities_data.has_outdoor,
+            pet_friendly=amenities_data.pet_friendly,
+            vegetarian_support=amenities_data.vegetarian_support,
         )
-        db.add(new_img)
+    )
+
+    if req.image_url:
+        db.add(
+            RestaurantImage(
+                restaurant_id=new_restaurant.id,
+                image_url=req.image_url,
+                caption="Ảnh đại diện quán",
+                is_cover=True,
+                display_order=0,
+            )
+        )
 
     db.commit()
     db.refresh(new_restaurant)
@@ -498,61 +596,55 @@ def create_restaurant(
     return {
         "status": "success",
         "message": f"Thêm mới nhà hàng '{new_restaurant.name}' thành công!",
-        "data": _format_restaurant_detail(new_restaurant)
+        "data": _format_restaurant_detail(new_restaurant),
     }
 
 
 @admin_router.get(
     "/restaurants/{restaurant_id}",
-    summary="Xem chi tiết thông tin nhà hàng cho Admin (FR-13)"
+    summary="Xem chi tiết thông tin nhà hàng",
 )
 def get_restaurant_detail(
     restaurant_id: int,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """Xem chi tiết đầy đủ 1 nhà hàng kèm tọa độ GPS, tiện ích và ảnh."""
     r = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not r:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}."
+            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}.",
         )
 
     return {
         "status": "success",
-        "data": _format_restaurant_detail(r)
+        "data": _format_restaurant_detail(r),
     }
 
 
 @admin_router.put(
     "/restaurants/{restaurant_id}",
-    summary="Cập nhật toàn diện thông tin nhà hàng (FR-13)"
+    summary="Cập nhật toàn diện thông tin nhà hàng",
 )
 def update_restaurant(
     restaurant_id: int,
     req: UpdateRestaurantRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """
-    Cập nhật thông tin nhà hàng (PUT /api/admin/restaurants/{id}):
-    - Cập nhật địa chỉ, tọa độ GPS, khoảng giá, giờ mở cửa, trạng thái active/inactive...
-    """
     r = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not r:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}."
+            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}.",
         )
 
-    # Kiểm tra tính hợp lệ của khoảng giá
     new_min = req.min_price if req.min_price is not None else r.min_price
     new_max = req.max_price if req.max_price is not None else r.max_price
     if new_max < new_min:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Khoảng giá không hợp lệ: Giá tối đa (max_price) phải lớn hơn hoặc bằng giá tối thiểu (min_price)."
+            detail="Khoảng giá không hợp lệ: Giá tối đa (max_price) phải lớn hơn hoặc bằng giá tối thiểu (min_price).",
         )
 
     if req.name is not None:
@@ -580,28 +672,35 @@ def update_restaurant(
         if norm_status not in ["active", "inactive", "hidden", "closed"]:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Trạng thái không hợp lệ. Chỉ chấp nhận: 'active', 'inactive', 'hidden', 'closed'."
+                detail="Trạng thái không hợp lệ. Chỉ chấp nhận: 'active', 'inactive', 'hidden', 'closed'.",
             )
         r.status = norm_status
 
-    # Cập nhật ảnh đại diện nếu có truyền lên
+    if req.amenities is not None:
+        if not r.amenities:
+            r.amenities = RestaurantAmenity(restaurant_id=r.id)
+            db.add(r.amenities)
+        r.amenities.has_parking = req.amenities.has_parking
+        r.amenities.has_private_room = req.amenities.has_private_room
+        r.amenities.has_outdoor = req.amenities.has_outdoor
+        r.amenities.pet_friendly = req.amenities.pet_friendly
+        r.amenities.vegetarian_support = req.amenities.vegetarian_support
+        r.amenities.updated_at = datetime.utcnow()
+
     if req.image_url is not None:
-        cover_img = None
-        for img in r.images:
-            if img.is_cover:
-                cover_img = img
-                break
+        cover_img = next((img for img in r.images if img.is_cover), None)
         if cover_img:
             cover_img.image_url = req.image_url
         else:
-            new_img = RestaurantImage(
-                restaurant_id=r.id,
-                image_url=req.image_url,
-                caption="Ảnh đại diện quán",
-                is_cover=True,
-                display_order=0
+            db.add(
+                RestaurantImage(
+                    restaurant_id=r.id,
+                    image_url=req.image_url,
+                    caption="Ảnh đại diện quán",
+                    is_cover=True,
+                    display_order=0,
+                )
             )
-            db.add(new_img)
 
     r.updated_at = datetime.utcnow()
     db.commit()
@@ -610,75 +709,62 @@ def update_restaurant(
     return {
         "status": "success",
         "message": f"Cập nhật thông tin nhà hàng '{r.name}' thành công!",
-        "data": _format_restaurant_detail(r)
+        "data": _format_restaurant_detail(r),
     }
 
 
-# ==============================================================================
-# ĐÂY LÀ API RIÊNG DÀNH CHO TASK TE9C663 (Cập nhật tiện ích)
-# ==============================================================================
 @admin_router.put(
     "/restaurants/{restaurant_id}/amenities",
-    summary="Cập nhật riêng các tiện ích của nhà hàng (Task TE9C663)"
+    summary="Cập nhật tiện ích của nhà hàng",
 )
 def update_restaurant_amenities(
     restaurant_id: int,
     req: AmenityPayload,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """
-    API Quản lý Tiện ích nhà hàng (RestaurantAmenities):
-    Cập nhật các thuộc tính tiện ích: has_parking, has_private_room, has_outdoor, pet_friendly, vegetarian_support cho từng nhà hàng.
-    """
     r = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not r:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}."
+            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}.",
         )
 
-    # Kiểm tra xem nhà hàng đã có bản ghi tiện ích chưa, chưa có thì tạo mới
     if not r.amenities:
         r.amenities = RestaurantAmenity(restaurant_id=r.id)
         db.add(r.amenities)
-    
-    # Cập nhật các trường tiện ích từ payload gửi lên
+
     r.amenities.has_parking = req.has_parking
     r.amenities.has_private_room = req.has_private_room
     r.amenities.has_outdoor = req.has_outdoor
     r.amenities.pet_friendly = req.pet_friendly
     r.amenities.vegetarian_support = req.vegetarian_support
     r.amenities.updated_at = datetime.utcnow()
-    
+
     db.commit()
     db.refresh(r)
-    
+
     return {
         "status": "success",
         "message": f"Cập nhật tiện ích cho nhà hàng '{r.name}' thành công!",
-        "data": _format_restaurant_detail(r)["amenities"]
+        "data": _format_restaurant_detail(r)["amenities"],
     }
 
 
 @admin_router.delete(
     "/restaurants/{restaurant_id}",
-    summary="Xóa vĩnh viễn nhà hàng khỏi hệ thống (FR-13)"
+    summary="Xóa vĩnh viễn nhà hàng khỏi hệ thống",
 )
 def delete_restaurant(
     restaurant_id: int,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """
-    Xóa vĩnh viễn nhà hàng (DELETE /api/admin/restaurants/{id}):
-    - Tự động xóa liên đới các tiện ích, hình ảnh, thực đơn (CASCADE).
-    """
     r = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not r:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}."
+            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}.",
         )
 
     deleted_name = r.name
@@ -688,33 +774,32 @@ def delete_restaurant(
     return {
         "status": "success",
         "message": f"Đã xóa vĩnh viễn nhà hàng '{deleted_name}' (ID={restaurant_id}) thành công khỏi hệ thống.",
-        "deleted_id": restaurant_id
+        "deleted_id": restaurant_id,
     }
 
 
 @admin_router.put(
     "/restaurants/{restaurant_id}/status",
-    summary="Duyệt / Đổi trạng thái active/inactive của nhà hàng (FR-13)"
+    summary="Cập nhật trạng thái hiển thị của nhà hàng",
 )
 def update_restaurant_status(
     restaurant_id: int,
     req: UpdateRestaurantStatusRequest,
     db: Session = Depends(get_db),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    """Cập nhật nhanh trạng thái nhà hàng ('active', 'inactive', 'hidden', 'closed')."""
     norm_status = req.status.lower()
     if norm_status not in ["active", "inactive", "hidden", "closed"]:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Trạng thái không hợp lệ. Chỉ chấp nhận: 'active', 'inactive', 'hidden', 'closed'."
+            detail="Trạng thái không hợp lệ. Chỉ chấp nhận: 'active', 'inactive', 'hidden', 'closed'.",
         )
 
     r = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not r:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}."
+            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}.",
         )
 
     old_status = r.status
@@ -728,13 +813,9 @@ def update_restaurant_status(
         "message": f"Đã cập nhật trạng thái nhà hàng '{r.name}' thành '{r.status}'.",
         "restaurant_id": r.id,
         "old_status": old_status,
-        "new_status": r.status
+        "new_status": r.status,
     }
 
-
-# ==============================================================================
-# 4. QUẢN LÝ BÁO CÁO & KHIẾU NẠI (REPORTS & MODERATION)
-# ==============================================================================
 
 MOCK_REPORTS: List[Dict[str, Any]] = [
     {
@@ -748,7 +829,7 @@ MOCK_REPORTS: List[Dict[str, Any]] = [
         "content": "Giá thực tế tại quán cao hơn so với thông tin hiển thị trên app khoảng 30.000đ/món.",
         "created_at": "09/11/2026 14:20",
         "status": "pending",
-        "admin_note": None
+        "admin_note": None,
     },
     {
         "id": 2,
@@ -761,7 +842,7 @@ MOCK_REPORTS: List[Dict[str, Any]] = [
         "content": "Người dùng này liên tục copy 1 nội dung bình luận rác và rate 1 sao vô cớ cho các quán chay.",
         "created_at": "09/11/2026 18:05",
         "status": "pending",
-        "admin_note": None
+        "admin_note": None,
     },
     {
         "id": 3,
@@ -774,7 +855,7 @@ MOCK_REPORTS: List[Dict[str, Any]] = [
         "content": "Địa điểm này đã trả mặt bằng và dừng hoạt động từ tuần trước.",
         "created_at": "08/11/2026 10:15",
         "status": "pending",
-        "admin_note": None
+        "admin_note": None,
     },
     {
         "id": 4,
@@ -787,49 +868,43 @@ MOCK_REPORTS: List[Dict[str, Any]] = [
         "content": "Bình luận chứa từ ngữ khiếm nhã, thóa mạ nhân viên phục vụ.",
         "created_at": "07/11/2026 09:30",
         "status": "resolved",
-        "admin_note": "Đã ẩn bình luận và gửi cảnh cáo tới người dùng."
-    }
+        "admin_note": "Đã ẩn bình luận và gửi cảnh cáo tới người dùng.",
+    },
 ]
 
 
 @admin_router.get(
     "/reports",
-    summary="Lấy danh sách phản ánh & báo cáo vi phạm người dùng"
+    summary="Lấy danh sách phản ánh và báo cáo vi phạm",
 )
 def get_reports_list(
     status_filter: Optional[str] = Query(None, description="Lọc: 'pending', 'resolved', 'dismissed'"),
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    reports = MOCK_REPORTS
-    if status_filter:
-        reports = [r for r in reports if r["status"] == status_filter]
+    reports = [r for r in MOCK_REPORTS if r["status"] == status_filter] if status_filter else MOCK_REPORTS
 
     return {
         "status": "success",
         "total": len(reports),
-        "data": reports
+        "data": reports,
     }
 
 
 @admin_router.put(
     "/reports/{report_id}/status",
-    summary="Cập nhật trạng thái xử lý báo cáo vi phạm"
+    summary="Cập nhật trạng thái xử lý báo cáo vi phạm",
 )
 def update_report_status(
     report_id: int,
     req: UpdateReportStatusRequest,
-    admin: User = Depends(get_current_admin)
+    admin: User = Depends(get_current_admin),
 ) -> Dict[str, Any]:
-    target = None
-    for r in MOCK_REPORTS:
-        if r["id"] == report_id:
-            target = r
-            break
+    target = next((r for r in MOCK_REPORTS if r["id"] == report_id), None)
 
     if not target:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy báo cáo với ID={report_id}."
+            detail=f"Không tìm thấy báo cáo với ID={report_id}.",
         )
 
     target["status"] = req.status
@@ -839,5 +914,5 @@ def update_report_status(
     return {
         "status": "success",
         "message": f"Đã cập nhật trạng thái báo cáo #{report_id} thành '{req.status}'.",
-        "data": target
+        "data": target,
     }

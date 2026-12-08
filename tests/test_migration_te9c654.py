@@ -1,4 +1,4 @@
-"""Unit tests for Task TE9C654: Migration of 6 tables with Foreign Keys & UNIQUE constraints."""
+﻿"""Unit tests for Task TE9C654: Migration of 6 tables with Foreign Keys & UNIQUE constraints."""
 
 import pytest
 from sqlalchemy import create_engine, inspect

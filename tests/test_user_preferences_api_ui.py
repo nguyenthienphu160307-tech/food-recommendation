@@ -1,4 +1,4 @@
-"""
+﻿"""
 ==============================================================================
 UNIT & INTEGRATION TESTS: USER PREFERENCES DECLARATION API & UI (TASK TE9C64E - FR-04)
 Kiểm thử toàn diện:
@@ -213,7 +213,7 @@ def run_te9c64e_tests():
     # TEST 8: Kiểm tra file UI frontend/preferences.html tồn tại & đầy đủ
     # -----------------------------------------------------------------
     print("\n--- [TEST 8] Kiểm tra file Giao diện Onboarding frontend/preferences.html ---")
-    ui_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "preferences.html")
+    ui_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "html", "preferences.html")
     assert os.path.exists(ui_path), "File preferences.html không tồn tại!"
     with open(ui_path, "r", encoding="utf-8") as f:
         html = f.read()

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -66,14 +66,14 @@
 </head>
 <body>
     <header class="topbar">
-        <a href="index.html" class="logo">
+        <a href="/index.html" class="logo">
             <div class="logo-mark">🍽️</div>
             <span>Smart Dining</span>
         </a>
         <nav class="nav-links">
-            <a href="index.html">Khám phá</a>
-            <a href="favorites-history.html" class="active">Yêu thích & Lịch sử</a>
-            <a href="profile.html">Hồ sơ</a>
+            <a href="/index.html">Khám phá</a>
+            <a href="/favorites-history.html" class="active">Yêu thích & Lịch sử</a>
+            <a href="/profile.html">Hồ sơ</a>
         </nav>
     </header>
 
@@ -95,7 +95,7 @@
         </section>
     </main>
 
-    <script src="js/venues-data.js"></script>
+    <script src="/js/venues-data.js"></script>
     <script>
         const SAVED_KEY = 'smart_dining_saved_venues';
 
@@ -125,7 +125,7 @@
 
             const grid = document.getElementById('favorites-grid');
             if (saved.length === 0) {
-                grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Bạn chưa lưu nhà hàng yêu thích nào. <a href="index.html" style="color:var(--brand-red);font-weight:600;">Khám phá ngay →</a></div>`;
+                grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Bạn chưa lưu nhà hàng yêu thích nào. <a href="/index.html" style="color:var(--brand-red);font-weight:600;">Khám phá ngay →</a></div>`;
                 return;
             }
             grid.innerHTML = saved.map(v => `
@@ -136,7 +136,7 @@
                         <div class="card-meta">★ ${Number(v.rating || 4.5).toFixed(1)} • ${v.cuisineLabel || 'Ẩm thực'} • ${(v.priceMin || 50000).toLocaleString()}đ - ${(v.priceMax || 300000).toLocaleString()}đ</div>
                         <div class="card-meta">📍 ${v.address}</div>
                         <div class="card-actions">
-                            <a href="restaurant-detail.html?id=${v.id}" class="btn btn-primary">Xem chi tiết</a>
+                            <a href="/restaurant-detail.html?id=${v.id}" class="btn btn-primary">Xem chi tiết</a>
                             <button type="button" class="btn btn-danger" onclick="removeFavorite(${v.id})">Bỏ lưu</button>
                         </div>
                     </div>
@@ -174,7 +174,7 @@
                             </div>
                         </div>
                         <div style="display:flex;gap:8px;">
-                            <a href="index.html" class="btn btn-primary">Tiếp tục tìm</a>
+                            <a href="/index.html" class="btn btn-primary">Tiếp tục tìm</a>
                             <button type="button" class="btn btn-danger" onclick="deleteSession(${s.session_id}, this)">Xóa</button>
                         </div>
                     </div>

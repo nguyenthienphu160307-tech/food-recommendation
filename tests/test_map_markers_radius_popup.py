@@ -1,4 +1,4 @@
-"""
+﻿"""
 ==============================================================================
 AUTOMATED VERIFICATION TESTS:
 HIỂN THỊ MARKER NHÀ HÀNG, VÒNG TRÒN BÁN KÍNH (1km, 3km, 5km, 10km),

@@ -65,7 +65,7 @@ async function registerAccount() {
             // Xử lý báo lỗi (Sai OTP, OTP hết hạn...)
             let errorMsg = data.detail;
             if (Array.isArray(errorMsg)) {
-                errorMsg = errorMsg.map(err => err.msg).join('\n'); // Lỗi Pydantic
+                errorMsg = errorMsg.map(err => err.msg).join('\n'); // Lá»—i Pydantic
             }
             alert("Lỗi đăng ký:\n" + errorMsg);
         }
@@ -186,7 +186,7 @@ const GeoAPI = {
 };
 
 // ==========================================
-// 3. ADAPTER TƯƠNG THÍCH CHO index.html (window.FoodAPI)
+// 3. ADAPTER TƯƠNG THÍCH CHO /index.html (window.FoodAPI)
 // ==========================================
 window.FoodAPI = {
     auth: {

@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử tự động cho Task TSK-30:
 Xây dựng Giao diện Thư viện ảnh Lightbox & Bảng Thực đơn trên trang Chi tiết
 Đáp ứng tiêu chuẩn phi chức năng NFR-01 (< 3s) và NFR-06 (Responsive)
@@ -207,7 +207,7 @@ def run_tests():
     # TEST 05: Kiểm tra cấu trúc HTML & CSS Lightbox Viewer trong frontend/index.html
     # -------------------------------------------------------------
     print("\n[TEST 05] Kiểm tra tích hợp cấu trúc Lightbox Viewer trong HTML:")
-    html_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "index.html")
+    html_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "html", "index.html")
     assert os.path.exists(html_path), "File frontend/index.html không tồn tại"
     with open(html_path, "r", encoding="utf-8") as f:
         html = f.read()

@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoodAI — Bảng Điều Khiển Quản Trị Hệ Thống (Admin Portal)</title>
-    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="/css/admin.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -23,7 +23,7 @@
                 Tài khoản hiện tại của bạn (<span id="guard-user-email">user@foodai.vn</span>) không có thẩm quyền truy cập.
             </p>
             <div class="access-actions">
-                <a href="index.html" class="btn-access-primary">← Quay về Trang chủ Khám phá</a>
+                <a href="/index.html" class="btn-access-primary">← Quay về Trang chủ Khám phá</a>
             </div>
         </div>
     </div>
@@ -50,7 +50,7 @@
                 </button>
             </form>
             <div class="access-actions">
-                <a href="index.html" class="btn-access-secondary">← Quay về Trang chủ Khách</a>
+                <a href="/index.html" class="btn-access-secondary">← Quay về Trang chủ Khách</a>
             </div>
         </div>
     </div>
@@ -99,7 +99,7 @@
         </nav>
 
         <div class="sidebar-footer">
-            <a href="index.html" class="btn-switch-client">
+            <a href="/index.html" class="btn-switch-client">
                 <span>🌐</span> Xem Trang chủ (Khách)
             </a>
         </div>
@@ -398,6 +398,33 @@
         </main>
     </div>
 
+    <!-- Modal chỉnh sửa người dùng -->
+    <div class="admin-modal-backdrop" id="user-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.65);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:20px;">
+        <div class="admin-modal-card" style="background:#fff;border-radius:16px;max-width:620px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,.35);padding:24px 28px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:14px;margin-bottom:18px;">
+                <h3 style="font-size:1.15rem;font-weight:700;color:#0f172a;">Chỉnh sửa người dùng</h3>
+                <button type="button" onclick="closeUserModal()" style="background:none;border:none;font-size:1.3rem;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <form id="user-form" onsubmit="handleSaveUser(event)">
+                <input type="hidden" id="form-user-id">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Họ và tên *</label><input id="form-user-name" required minlength="2" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Email *</label><input id="form-user-email" type="email" required style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Số điện thoại</label><input id="form-user-phone" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Vai trò</label><select id="form-user-role" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"><option value="user">Người dùng</option><option value="admin">Quản trị viên</option></select></div>
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Trạng thái</label><select id="form-user-status" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"><option value="active">Đang hoạt động</option><option value="locked">Đã khóa</option></select></div>
+                    <div style="grid-column:1/-1;"><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Địa chỉ mặc định</label><input id="form-user-address" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Vĩ độ</label><input id="form-user-lat" type="number" step="0.000001" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+                    <div><label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">Kinh độ</label><input id="form-user-lng" type="number" step="0.000001" style="width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;"></div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:16px;margin-top:16px;border-top:1px solid #e2e8f0;">
+                    <button type="button" onclick="closeUserModal()" style="padding:9px 16px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;cursor:pointer;">Hủy</button>
+                    <button type="submit" style="padding:9px 20px;background:#e11d48;border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;">Lưu người dùng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
         <!-- Modal Thêm / Chỉnh sửa Nhà hàng (FR-13) -->
     <div class="admin-modal-backdrop" id="restaurant-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(4px);z-index:2000;align-items:center;justify-content:center;padding:20px;">
         <div class="admin-modal-card" style="background:#ffffff;border-radius:16px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 25px 50px -12px rgba(0,0,0,0.35);padding:24px 28px;">
@@ -495,7 +522,7 @@
     <div class="admin-toast-container" id="admin-toast-container"></div>
 
     <!-- Nạp dữ liệu 50 nhà hàng và logic tương tác -->
-    <script src="js/venues-data.js"></script>
-    <script src="js/admin.js"></script>
+    <script src="/js/venues-data.js"></script>
+    <script src="/js/admin.js"></script>
 </body>
 </html>

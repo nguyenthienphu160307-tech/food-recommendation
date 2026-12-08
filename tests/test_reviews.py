@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử Tự động Toàn diện cho Task TSK-51 / PBI-13:
 Xây dựng API Chấm điểm (1-5 sao), Nhận xét & Tự động tính lại avg_rating (FR-10)
 Mô tả: Viết POST/PUT /api/reviews kiểm tra UNIQUE(restaurant_id, user_id) theo BR-06;

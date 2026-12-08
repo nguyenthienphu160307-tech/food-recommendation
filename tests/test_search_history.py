@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử Tự động cho Task TSK-46 / PBI-14:
 Xây dựng API Xem lịch sử tìm kiếm & Khôi phục phiên hội thoại cũ (FR-12, UC-10)
 Mô tả: Viết GET /api/search/history trả về danh sách SearchSessions kèm SearchCriteria và các nhà hàng đã gợi ý cho người dùng.

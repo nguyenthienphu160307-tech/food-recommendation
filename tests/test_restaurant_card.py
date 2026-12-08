@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử tự động cho Task TSK-29:
 Thiết kế Component Thẻ Nhà hàng (Restaurant Card) & Skeleton Loading
 Đáp ứng tiêu chuẩn phi chức năng NFR-01 (< 3 giây)
@@ -215,7 +215,7 @@ def run_tests():
     # TEST 05: Kiểm tra CSS Shimmer Animation và Skeleton Loading trong frontend/index.html
     # -------------------------------------------------------------
     print("\n[TEST 05] Kiểm tra tích hợp Skeleton Loading & Shimmer Animation trong HTML:")
-    html_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "index.html")
+    html_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "html", "index.html")
     assert os.path.exists(html_path), "File frontend/index.html không tồn tại"
     with open(html_path, "r", encoding="utf-8") as f:
         html_content = f.read()

@@ -1,4 +1,4 @@
-import os
+﻿import os
 import sys
 
 # Đảm bảo mã hóa UTF-8 cho console Windows

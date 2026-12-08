@@ -1,11 +1,11 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Dining — Khám phá & Gợi ý địa điểm ẩm thực quanh bạn</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="css/map-component.css" />
+    <link rel="stylesheet" href="/css/map-component.css" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Design Tokens đồng bộ với trang Profile */
@@ -877,6 +877,66 @@
         }
         #main-map { width: 100%; height: 100%; }
 
+        .parsed-chip,
+        .prompt-chip,
+        .chat-card-mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+
+        .parsed-chip.chip-location { border-color: #60a5fa; }
+        .parsed-chip.chip-cuisine { border-color: #fb7185; }
+        .parsed-chip.chip-budget { border-color: #34d399; }
+        .parsed-chip.chip-amenity { border-color: #a78bfa; }
+        .btn-remove-chip {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .chat-parsed-criteria-box,
+        .chat-relaxation-badge {
+            margin-top: 8px;
+            border-radius: 8px;
+            padding: 8px 10px;
+            background: var(--bg-subtle);
+        }
+
+        .chat-card-mini {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 3px;
+            margin-right: 7px;
+        }
+        .typing-dots i {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--brand-red);
+            animation: typingBounce 1s infinite ease-in-out;
+        }
+        .typing-dots i:nth-child(2) { animation-delay: 0.15s; }
+        .typing-dots i:nth-child(3) { animation-delay: 0.30s; }
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.55; }
+            30% { transform: translateY(-4px); opacity: 1; }
+        }
+
         /* AI Conversational Drawer & Modals */
         .ai-drawer {
             position: fixed; bottom: 24px; right: 24px; width: 390px;
@@ -944,7 +1004,7 @@
 
     <header class="topbar">
         <div class="topbar-left">
-            <a href="index.html" class="logo">
+            <a href="/index.html" class="logo">
                 <div class="logo-mark">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
@@ -1007,11 +1067,11 @@
                     <strong id="drop-user-name">Khách</strong>
                     <small id="drop-user-email">Chưa đăng nhập</small>
                 </div>
-                <a href="profile.html" class="dropdown-link">
+                <a href="/profile.html" class="dropdown-link">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     Chỉnh sửa hồ sơ cá nhân
                 </a>
-                <a href="profile.html#location-section" class="dropdown-link">
+                <a href="/profile.html#location-section" class="dropdown-link">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     Địa chỉ & Tọa độ mặc định
                 </a>
@@ -1046,11 +1106,11 @@
 
                 <div class="dropdown-divider"></div>
                 <div id="drop-auth-actions" style="display:flex;flex-direction:column;">
-                    <a href="login.html" class="dropdown-link" id="link-login" style="color:var(--brand-red);">
+                    <a href="/login.html" class="dropdown-link" id="link-login" style="color:var(--brand-red);">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
                         Đăng nhập
                     </a>
-                    <a href="register.html" class="dropdown-link" id="link-register">
+                    <a href="/register.html" class="dropdown-link" id="link-register">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
                         Đăng ký tài khoản
                     </a>
@@ -1169,7 +1229,10 @@
 
     <div class="ai-drawer" id="ai-drawer">
         <div class="ai-drawer-header">
-            <h4>Trợ lý Tìm kiếm Ẩm thực AI</h4>
+            <h4>Trợ lý Ẩm thực AI</h4>
+            <span id="ai-status-badge" style="font-size:.72rem;color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 8px;">
+                <span id="ai-status-dot" style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ade80;margin-right:5px;"></span><span id="ai-status-text">AI sẵn sàng</span>
+            </span>
             <div style="display:flex;align-items:center;gap:10px;">
                 <button type="button" id="btn-toggle-split-chat" onclick="AIChatMapSync.toggleSplitScreen()"
                     style="background:rgba(255,255,255,0.14);color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:0.74rem;cursor:pointer;">
@@ -1182,9 +1245,20 @@
             style="display:none;padding:6px 14px;background:#fff1f2;color:#9f1239;font-size:0.76rem;border-bottom:1px solid #fecdd3;justify-content:center;">
         </div>
         <div class="ai-chat-feed" id="ai-chat-feed">
-            <div class="bubble bubble-ai">
+            <div class="bubble bubble-ai ai-welcome-bubble">
                 Xin chào! Bạn muốn tìm quán ăn như thế nào hôm nay? (VD: <em>"Quán nướng có chỗ đậu ô tô dưới 300k gần đây"</em>)
             </div>
+        </div>
+        <div id="ai-typing-indicator" style="display:none;padding:8px 14px;">
+            <span class="typing-dots"><i></i><i></i><i></i></span>
+            <span id="typing-status-text">AI đang phân tích yêu cầu...</span>
+        </div>
+        <div id="sample-prompts-bar" style="padding:8px 12px;border-top:1px solid var(--border);">
+            <div id="sample-prompts-scroll" style="display:flex;gap:6px;overflow-x:auto;"></div>
+        </div>
+        <div id="parsed-criteria-bar" class="parsed-criteria-bar" style="display:none;padding:8px 12px;border-top:1px solid var(--border);">
+            <div id="parsed-chips-scroll" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <button type="button" id="btn-clear-all-chips" onclick="clearAllCriteria()" style="margin-left:8px;border:none;background:transparent;color:var(--brand-red);font-size:.78rem;font-weight:700;cursor:pointer;">Xóa tất cả</button>
         </div>
         <div class="ai-drawer-input">
             <input type="text" id="drawer-input" placeholder="Nhập yêu cầu ẩm thực của bạn..." onkeypress="if(event.key==='Enter') sendDrawerMessage()">
@@ -1385,9 +1459,10 @@
             </div>
             <div class="footer-col">
                 <h4>Điều hướng nhanh</h4>
-                <a href="index.html">Khám phá nhà hàng</a>
-                <a href="profile.html">Hồ sơ cá nhân</a>
-                <a href="profile.html#location-section">Cài đặt vị trí mặc định</a>
+                <a href="/index.html">Khám phá nhà hàng</a>
+                <a href="/profile.html">Hồ sơ cá nhân</a>
+                <a href="/profile.html#location-section">Cài đặt vị trí mặc định</a>
+                <a href="/restaurant-detail.html?id=1">Xem thực đơn & chi tiết quán</a>
             </div>
             <div class="footer-col">
                 <h4>Thông tin Dự án</h4>
@@ -1397,11 +1472,15 @@
         </div>
     </footer>
 
+    <button type="button" id="floating-chat-trigger" onclick="toggleAIDrawer()" style="position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;border:none;background:#e11d48;color:#fff;font-size:1.35rem;box-shadow:0 10px 25px rgba(225,29,72,.35);cursor:pointer;z-index:140;">
+        💬<span id="floating-chat-badge" style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#22c55e;border:2px solid #fff;"></span>
+    </button>
+
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/venues-data.js"></script>
-    <script src="js/location-manager.js"></script>
-    <script src="js/map-component.js"></script>
-    <script src="js/api.js"></script>
+    <script src="/js/venues-data.js"></script>
+    <script src="/js/location-manager.js"></script>
+    <script src="/js/map-component.js"></script>
+    <script src="/js/api.js"></script>
 
     <script>
         const STORAGE_KEY = 'foodai_demo_profile_state';
@@ -1561,6 +1640,123 @@
         let minRatingFilter = 0;
         let mapComponent = null;
         let currentChatSessionId = null;
+        const SAMPLE_PROMPTS_INITIAL = [
+            'Quán nướng Quận 1 dưới 300k có chỗ đậu ô tô',
+            'Nhà hàng lẩu gần Bình Thạnh',
+            'Quán chay yên tĩnh cho cặp đôi'
+        ];
+        const SAMPLE_PROMPTS_FOLLOW_UP = [
+            'Thêm yêu cầu có phòng riêng',
+            'Mở rộng bán kính 5 km',
+            'Giảm ngân sách còn 200k'
+        ];
+        let parsedCriteriaState = {};
+
+        function renderSamplePromptChips(followUp = false) {
+            const container = document.getElementById('sample-prompts-scroll');
+            if (!container) return;
+            const prompts = followUp ? SAMPLE_PROMPTS_FOLLOW_UP : SAMPLE_PROMPTS_INITIAL;
+            container.innerHTML = prompts.map(prompt =>
+                `<button type="button" class="prompt-chip" onclick="useSamplePrompt(${JSON.stringify(prompt).replaceAll('&', '&amp;').replaceAll('\"', '&quot;')})">${prompt}</button>`
+            ).join('');
+        }
+
+        function useSamplePrompt(prompt) {
+            const input = document.getElementById('drawer-input');
+            if (!input) return;
+            input.value = prompt;
+            sendDrawerMessage();
+        }
+
+        function extractChipsFromCriteria(criteria = {}) {
+            const chips = [];
+            if (criteria.location_text) chips.push({ key: 'location', label: criteria.location_text, css: 'chip-location' });
+            if (criteria.cuisine) chips.push({ key: 'cuisine', label: criteria.cuisine, css: 'chip-cuisine' });
+            if (criteria.budget) chips.push({ key: 'budget', label: `${Math.round(criteria.budget / 1000)}k`, css: 'chip-budget' });
+            if (criteria.has_parking) chips.push({ key: 'has_parking', label: 'Có đậu xe', css: 'chip-amenity' });
+            if (criteria.other_conditions?.has_private_room) chips.push({ key: 'has_private_room', label: 'Phòng riêng', css: 'chip-amenity' });
+            return chips;
+        }
+
+        function renderParsedCriteriaChips(criteria = {}) {
+            parsedCriteriaState = criteria;
+            const chips = extractChipsFromCriteria(criteria);
+            const bar = document.getElementById('parsed-criteria-bar');
+            const container = document.getElementById('parsed-chips-scroll');
+            if (!bar || !container) return;
+            bar.style.display = chips.length ? 'flex' : 'none';
+            container.innerHTML = chips.map(chip =>
+                `<span class="parsed-chip ${chip.css}">${chip.label}<button type="button" class="btn-remove-chip" onclick="removeCriterion('${chip.key}')">×</button></span>`
+            ).join('');
+        }
+
+        function buildInBubbleParsedCriteriaHtml(criteria = {}) {
+            const chips = extractChipsFromCriteria(criteria);
+            if (!chips.length) return '';
+            return `<div class="chat-parsed-criteria-box">${chips.map(chip => `<span class="parsed-chip ${chip.css}">${chip.label}</span>`).join('')}</div>`;
+        }
+
+        async function removeCriterion(field) {
+            if (!currentChatSessionId) return;
+            try {
+                await fetch(`/api/chat/sessions/${currentChatSessionId}/criteria/remove-field`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ field })
+                });
+                renderParsedCriteriaChips({});
+            } catch (_) {}
+        }
+
+        async function clearAllCriteria() {
+            if (!currentChatSessionId) {
+                renderParsedCriteriaChips({});
+                return;
+            }
+            try {
+                await fetch(`/api/chat/sessions/${currentChatSessionId}/criteria/remove-field`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ field: 'all' })
+                });
+                renderParsedCriteriaChips({});
+            } catch (_) {}
+        }
+
+        async function startNewChatSession() {
+            if (currentChatSessionId) {
+                await closeCurrentChatSession(false);
+            }
+            currentChatSessionId = null;
+            await initChatSessionIfNeeded();
+            renderParsedCriteriaChips({});
+        }
+
+        async function closeCurrentChatSession(reset = true) {
+            if (!currentChatSessionId) return;
+            try {
+                await fetch(`/api/chat/sessions/${currentChatSessionId}/close`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reason: 'manual_close' })
+                });
+            } catch (_) {}
+            if (reset) currentChatSessionId = null;
+        }
+
+        function typewriterEffect(element, text, onDone = null) {
+            if (!element) return;
+            let index = 0;
+            element.textContent = '';
+            const timer = setInterval(() => {
+                element.textContent += text.charAt(index);
+                index += 1;
+                if (index >= text.length) {
+                    clearInterval(timer);
+                    if (typeof onDone === 'function') onDone();
+                }
+            }, 12);
+        }
 
         let tempDrawerState = {
             cuisine: 'all',
@@ -2549,8 +2745,8 @@
         }
 
         function handleWriteReview(venueId) {
-            if (window.GuestModeGuard && !window.GuestModeGuard.requireAuth('review')) return;
-            alert('Mở form đánh giá cho nhà hàng #' + venueId + '!');
+            closeVenueModal();
+            window.location.href = `/restaurant-detail.html?id=${encodeURIComponent(venueId)}#reviews`;
         }
 
         function toggleSaveVenue(e, id) {
@@ -2632,6 +2828,8 @@
             }
 
             isSendingChat = true;
+            const typingIndicator = document.getElementById('ai-typing-indicator');
+            if (typingIndicator) typingIndicator.style.display = 'flex';
             input.value = '';
             input.disabled = true;
             if (sendBtn) sendBtn.disabled = true;
@@ -2661,6 +2859,7 @@
                 );
 
                 loadingBubble.remove();
+                if (typingIndicator) typingIndicator.style.display = 'none';
 
                 if (!result || result.blocked) return;
 
@@ -2684,6 +2883,8 @@
                 loadingBubble.innerHTML = 'Xin lỗi, hệ thống AI đang gặp sự cố kết nối. Bạn thử lại sau vài giây nhé!';
             } finally {
                 isSendingChat = false;
+                const typingIndicator = document.getElementById('ai-typing-indicator');
+                if (typingIndicator) typingIndicator.style.display = 'none';
                 input.disabled = false;
                 if (sendBtn) sendBtn.disabled = false;
                 input.focus();
@@ -2712,6 +2913,7 @@
             renderVenues();
             loadVenuesFromApi();
             refreshProfileFromServer();
+            renderSamplePromptChips(false);
 
             if (window.smartDiningLocationManager) {
                 window.smartDiningLocationManager.requestBrowserGPS(true);
@@ -2746,7 +2948,7 @@
             🗺️ Bản đồ
         </button>
     </div>
-    <script src="js/guest-mode.js"></script>
-    <script src="js/ai-chat-map-sync.js"></script>
+    <script src="/js/guest-mode.js"></script>
+    <script src="/js/ai-chat-map-sync.js"></script>
 </body>
 </html>

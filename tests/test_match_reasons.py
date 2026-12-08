@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử Tự động cho Task TSK-40 / PBI-11:
 Hiển thị nhãn Độ phù hợp (% Match Score) & Lý do đề xuất trên từng thẻ quán
 Mô tả: Sinh các tag trực quan trên giao diện (VD: 'Khớp 95% • Cách 1.2km • Có bãi ô tô • Trong tầm giá 250k') giúp người dùng dễ ra quyết định.

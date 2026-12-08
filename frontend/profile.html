@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
     <meta charset="UTF-8">
@@ -314,7 +314,7 @@
                 <a href="/">Khám phá quán ăn</a>
                 <a href="/">Bản đồ quanh đây</a>
                 <a href="/">Đã lưu</a>
-                <a href="profile.html" class="active">Tài khoản</a>
+                <a href="/profile.html" class="active">Tài khoản</a>
             </nav>
         </div>
 
@@ -353,7 +353,7 @@
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     Địa chỉ & Vị trí mặc định
                 </a>
-                <a href="favorites-history.html" class="settings-nav-item">
+                <a href="/favorites-history.html" class="settings-nav-item">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                     Quán ăn yêu thích
                 </a>
@@ -555,7 +555,9 @@
             const queryEmail = (authUser && authUser.email) ? authUser.email : (data.email || null);
             if (queryEmail) {
                 try {
-                    const res = await fetch(`/api/users/profile?email=${encodeURIComponent(queryEmail)}`);
+                    const token = localStorage.getItem('access_token') || localStorage.getItem('smart_dining_token') || localStorage.getItem('auth_token');
+                    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                    const res = await fetch(`/api/users/profile?email=${encodeURIComponent(queryEmail)}`, { headers });
                     if (res.ok) {
                         const apiData = await res.json();
                         data = { ...data, ...apiData };
@@ -627,14 +629,22 @@
         async function updateCoordsAndAddress(lat, lng) {
             document.getElementById('default_lat').value = lat.toFixed(7);
             document.getElementById('default_lng').value = lng.toFixed(7);
+            const addressInput = document.getElementById('default_address');
+            addressInput.setAttribute('placeholder', 'Đang xác định địa chỉ...');
             try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=vi`);
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=vi`, {
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const json = await res.json();
                 if (json && json.display_name) {
-                    document.getElementById('default_address').value = json.display_name;
+                    addressInput.value = json.display_name;
                 }
-            } catch (_) {
-                // Bỏ qua lỗi mạng nếu dịch vụ Nominatim bị giới hạn rate-limit
+            } catch (err) {
+                console.warn('[Profile] Không thể reverse geocode:', err);
+                addressInput.value = `Tọa độ ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+            } finally {
+                addressInput.removeAttribute('placeholder');
             }
         }
 
@@ -730,9 +740,12 @@
             }
 
             try {
+                const token = localStorage.getItem('access_token') || localStorage.getItem('smart_dining_token') || localStorage.getItem('auth_token');
+                const headers = { 'Content-Type': 'application/json' };
+                if (token) headers['Authorization'] = `Bearer ${token}`;
                 const res = await fetch('/api/users/profile', {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {

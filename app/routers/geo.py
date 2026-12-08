@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.models.interaction import GeoRestaurant as Restaurant
 
@@ -37,7 +38,7 @@ def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
 
 
 def seed_default_restaurants_if_empty(db: Session) -> None:
-    """Tự động thêm 6 quán ăn mẫu vào CSDL nếu bảng restaurants đang trống."""
+    """Khởi tạo dữ liệu nhà hàng mẫu nếu bảng geo_restaurants đang trống."""
     if db.query(Restaurant).count() > 0:
         return
 
@@ -45,56 +46,86 @@ def seed_default_restaurants_if_empty(db: Session) -> None:
         Restaurant(
             name="GoGi House — Thịt Nướng Hàn Quốc",
             address="189 Quang Trung, Phường 10, Quận Gò Vấp, TP.HCM",
-            latitude=10.8295, longitude=106.6728,
-            category="BBQ Hàn Quốc", price_min=199000, price_max=380000,
-            rating_avg=4.7, open_time="10:00", close_time="22:00",
+            latitude=10.8295,
+            longitude=106.6728,
+            category="BBQ Hàn Quốc",
+            price_min=199000,
+            price_max=380000,
+            rating_avg=4.7,
+            open_time="10:00",
+            close_time="22:00",
             image_url="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80",
-            status="active"
+            status="active",
         ),
         Restaurant(
             name="Lẩu Nấm Ashima — Phan Văn Trị",
             address="366 Phan Văn Trị, Phường 5, Quận Gò Vấp, TP.HCM",
-            latitude=10.8214, longitude=106.6915,
-            category="Món Việt", price_min=250000, price_max=450000,
-            rating_avg=4.8, open_time="10:30", close_time="22:00",
+            latitude=10.8214,
+            longitude=106.6915,
+            category="Món Việt",
+            price_min=250000,
+            price_max=450000,
+            rating_avg=4.8,
+            open_time="10:30",
+            close_time="22:00",
             image_url="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80",
-            status="active"
+            status="active",
         ),
         Restaurant(
             name="Quán Nướng Khói Sài Gòn",
             address="122 Nguyễn Gia Trí (D2), Phường 25, Quận Bình Thạnh, TP.HCM",
-            latitude=10.8028, longitude=106.7125,
-            category="BBQ Hàn Quốc", price_min=140000, price_max=250000,
-            rating_avg=4.6, open_time="16:00", close_time="23:30",
+            latitude=10.8028,
+            longitude=106.7125,
+            category="BBQ Hàn Quốc",
+            price_min=140000,
+            price_max=250000,
+            rating_avg=4.6,
+            open_time="16:00",
+            close_time="23:30",
             image_url="https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=600&q=80",
-            status="active"
+            status="active",
         ),
         Restaurant(
             name="Hum Garden & Vegetarian",
             address="32 Võ Văn Tần, Phường 6, Quận 3, TP.HCM",
-            latitude=10.7785, longitude=106.6912,
-            category="Món Chay", price_min=180000, price_max=390000,
-            rating_avg=4.9, open_time="10:00", close_time="22:00",
+            latitude=10.7785,
+            longitude=106.6912,
+            category="Món Chay",
+            price_min=180000,
+            price_max=390000,
+            rating_avg=4.9,
+            open_time="10:00",
+            close_time="22:00",
             image_url="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80",
-            status="active"
+            status="active",
         ),
         Restaurant(
             name="Cơm Tấm Bụi Sài Gòn — Đa Kao",
             address="100 Nguyễn Văn Thủ, Phường Đa Kao, Quận 1, TP.HCM",
-            latitude=10.7882, longitude=106.6985,
-            category="Cơm tấm", price_min=55000, price_max=120000,
-            rating_avg=4.5, open_time="06:30", close_time="21:30",
+            latitude=10.7882,
+            longitude=106.6985,
+            category="Cơm tấm",
+            price_min=55000,
+            price_max=120000,
+            rating_avg=4.5,
+            open_time="06:30",
+            close_time="21:30",
             image_url="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=80",
-            status="active"
+            status="active",
         ),
         Restaurant(
             name="Phở Hòa Pasteur",
             address="260C Pasteur, Phường Võ Thị Sáu, Quận 3, TP.HCM",
-            latitude=10.7868, longitude=106.6881,
-            category="Món Việt", price_min=75000, price_max=150000,
-            rating_avg=4.8, open_time="06:00", close_time="22:30",
+            latitude=10.7868,
+            longitude=106.6881,
+            category="Món Việt",
+            price_min=75000,
+            price_max=150000,
+            rating_avg=4.8,
+            open_time="06:00",
+            close_time="22:30",
             image_url="https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=600&q=80",
-            status="active"
+            status="active",
         ),
     ]
     db.add_all(sample_restaurants)

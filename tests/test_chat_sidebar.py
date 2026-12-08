@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử Tự động cho Task TSK-45 / PBI-14:
 Xây dựng Giao diện Danh sách Phiên chat cũ bên thanh bên (Chat History Sidebar)
 Mô tả: Cho phép người dùng đã đăng nhập chuyển đổi giữa các phiên tìm kiếm trước đó và tiếp tục hội thoại.
@@ -185,7 +185,7 @@ def run_tests():
     # TEST 08: Kiểm tra tích hợp cấu trúc DOM Thanh bên trong HTML
     # -------------------------------------------------------------
     print("\n[TEST 08] Kiểm tra tích hợp cấu trúc HTML Thanh bên Lịch sử (frontend/index.html):")
-    html_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "index.html")
+    html_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend", "html", "index.html")
     assert os.path.exists(html_path), "Không tìm thấy file frontend/index.html"
     with open(html_path, "r", encoding="utf-8") as f:
         html_content = f.read()

@@ -189,6 +189,7 @@ async function handleAdminLogin(event) {
             const tokenStr = data.token || data.tokens?.access_token || '';
             localStorage.setItem('access_token', tokenStr);
             localStorage.setItem('smart_dining_token', tokenStr);
+            localStorage.setItem('auth_token', tokenStr);
             localStorage.setItem('current_user', JSON.stringify(data.user));
             localStorage.setItem('smart_dining_user', JSON.stringify(data.user));
             localStorage.setItem(DEMO_ROLE_KEY, 'admin');
@@ -239,7 +240,7 @@ function simulateRoleSwitch(role) {
 function adminLogout() {
     if (confirm('Bạn có chắc chắn muốn đăng xuất khỏi Bảng điều khiển Quản trị?')) {
         localStorage.removeItem(DEMO_ROLE_KEY);
-        window.location.href = 'index.html';
+        window.location.href = '/index.html';
     }
 }
 
@@ -254,7 +255,7 @@ function initDataStorage() {
     usersData = storedUsers ? JSON.parse(storedUsers) : [...INITIAL_USERS];
 
     // Nạp đồng bộ từ API GET /api/admin/users nếu có auth_token
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
     if (token) {
         fetch('/api/admin/users', {
             headers: { 'Authorization': `Bearer ${token}` }
@@ -270,6 +271,9 @@ function initDataStorage() {
                     role: u.role || (u.roles && u.roles[0]) || 'user',
                     status: u.status,
                     created_at: u.created_at,
+                    default_address: u.default_address,
+                    default_lat: u.default_lat,
+                    default_lng: u.default_lng,
                     avatar: u.avatar_url || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80'
                 }));
                 localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(usersData));
@@ -462,17 +466,108 @@ function renderUsersTable(customList = null) {
                     ${isLocked ? '⛔ Bị khóa (BR-07)' : '✓ Đang hoạt động'}
                 </span>
             </td>
-            <td>${u.created_at || 'Mới'}</td>
+            <td>${u.created_at || 'Má»›i'}</td>
             <td style="text-align:right;">
-                ${isAdmin ? '<span style="font-size:0.75rem;color:var(--text-muted);font-style:italic;">Tài khoản Quản trị</span>' : `
-                    <button type="button" class="btn-action ${isLocked ? 'btn-unlock' : 'btn-lock'}" onclick="toggleUserLock(${u.id})">
-                        ${isLocked ? '🔓 Mở khóa' : '🔒 Khóa tài khoản'}
-                    </button>
-                `}
+                <div style="display:flex;justify-content:flex-end;gap:6px;align-items:center;">
+                    <button type="button" class="btn-action" onclick="openUserModal(${u.id})" title="Chỉnh sửa thông tin người dùng">✏️ Sửa</button>
+                    ${isAdmin ? '' : `
+                        <button type="button" class="btn-action ${isLocked ? 'btn-unlock' : 'btn-lock'}" onclick="toggleUserLock(${u.id})">
+                            ${isLocked ? '🔓 Mở khóa' : '🔒 Khóa'}
+                        </button>
+                    `}
+                </div>
             </td>
         `;
         tbody.appendChild(tr);
     });
+}
+
+/**
+ * Mở modal chỉnh sửa thông tin và phân quyền người dùng.
+ */
+async function openUserModal(userId) {
+    const modal = document.getElementById('user-modal');
+    if (!modal) return;
+
+    let user = usersData.find(u => u.id === userId);
+    const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
+    if (token) {
+        try {
+            const res = await fetch(`/api/admin/users/${userId}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.ok) {
+                const body = await res.json();
+                user = body.data;
+            }
+        } catch (_) {}
+    }
+    if (!user) return;
+
+    document.getElementById('form-user-id').value = user.id;
+    document.getElementById('form-user-name').value = user.full_name || '';
+    document.getElementById('form-user-email').value = user.email || '';
+    document.getElementById('form-user-phone').value = user.phone_number || '';
+    document.getElementById('form-user-role').value = user.role || 'user';
+    document.getElementById('form-user-status').value = user.status || 'active';
+    document.getElementById('form-user-address').value = user.default_address || '';
+    document.getElementById('form-user-lat').value = user.default_lat ?? '';
+    document.getElementById('form-user-lng').value = user.default_lng ?? '';
+    modal.style.display = 'flex';
+}
+
+function closeUserModal() {
+    const modal = document.getElementById('user-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+async function handleSaveUser(event) {
+    event.preventDefault();
+    const userId = Number(document.getElementById('form-user-id').value);
+    const payload = {
+        full_name: document.getElementById('form-user-name').value.trim(),
+        email: document.getElementById('form-user-email').value.trim(),
+        phone_number: document.getElementById('form-user-phone').value.trim() || null,
+        role: document.getElementById('form-user-role').value,
+        status: document.getElementById('form-user-status').value,
+        default_address: document.getElementById('form-user-address').value.trim() || null,
+        default_lat: document.getElementById('form-user-lat').value !== '' ? Number(document.getElementById('form-user-lat').value) : null,
+        default_lng: document.getElementById('form-user-lng').value !== '' ? Number(document.getElementById('form-user-lng').value) : null
+    };
+
+    const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
+    if (!token) {
+        showToast('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.', 'error');
+        return;
+    }
+
+    try {
+        const res = await fetch(`/api/admin/users/${userId}`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+        });
+        const body = await res.json();
+        if (!res.ok) {
+            showToast(body.detail || 'Không thể cập nhật người dùng.', 'error');
+            return;
+        }
+
+        const index = usersData.findIndex(u => u.id === userId);
+        if (index >= 0) {
+            usersData[index] = { ...usersData[index], ...body.data, avatar: usersData[index].avatar };
+        }
+        localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(usersData));
+        closeUserModal();
+        handleUserSearch();
+        renderStatsOverview();
+        showToast('Đã cập nhật thông tin và quyền người dùng.', 'success');
+    } catch (_) {
+        showToast('Không thể kết nối máy chủ quản trị.', 'error');
+    }
 }
 
 /**
@@ -498,7 +593,7 @@ async function toggleUserLock(userId) {
     }
 
     // Gọi API Backend PATCH /api/admin/users/:id/status (TE9C678)
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
     if (token) {
         try {
             const res = await fetch(`/api/admin/users/${userId}/status`, {
@@ -595,7 +690,7 @@ function renderVenuesTable(customList = null) {
             </td>
             <td>
                 <strong>${v.cuisineLabel || v.cuisine_type || 'Ẩm thực'}</strong><br>
-                <span class="cell-sub">${(v.priceMin || v.min_price || 50000).toLocaleString()}đ - ${(v.priceMax || v.max_price || 200000).toLocaleString()}đ</span><br>
+                <span class="cell-sub">${(v.priceMin || v.min_price || 50000).toLocaleString()}Ä' - ${(v.priceMax || v.max_price || 200000).toLocaleString()}Ä'</span><br>
                 <span class="cell-sub" style="color:#059669;">⏰ ${v.openHours || v.open_hours || '08:00 - 22:00'}</span>
             </td>
             <td>
@@ -644,7 +739,7 @@ async function toggleVenueVisibility(venueId) {
 
     // Gửi API backend nếu có token
     try {
-        const token = localStorage.getItem('auth_token');
+        const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
         if (token) {
             await fetch(`/api/admin/restaurants/${venueId}/status`, {
                 method: 'PUT',
@@ -760,7 +855,7 @@ async function handleSaveRestaurant(event) {
         amenities
     };
 
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
 
     if (venueId) {
         // Cập nhật nhà hàng hiện có (PUT)
@@ -849,7 +944,7 @@ async function deleteRestaurant(venueId) {
         return;
     }
 
-    const token = localStorage.getItem('auth_token');
+    const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
     try {
         if (token) {
             await fetch(`/api/admin/restaurants/${venueId}`, {

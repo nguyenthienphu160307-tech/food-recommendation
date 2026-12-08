@@ -10,10 +10,7 @@ from app.services.ranking_service import RankingEngine
 
 
 class AIRecommendationPipeline:
-    """
-    Task TE9C670: Chuyển đổi SearchCriteria (Module 2) thành tham số Spatial & Filter,
-    xếp hạng bằng RankingEngine.rank_and_sort (Module 4) và trả về Top N nhà hàng.
-    """
+    """Chuyển đổi tiêu chí tìm kiếm sang lọc không gian, xếp hạng đa tiêu chí và trả về Top N nhà hàng."""
 
     @staticmethod
     def resolve_coordinates(
@@ -173,7 +170,6 @@ class AIRecommendationPipeline:
             if dist_km <= radius_km:
                 candidates.append(cls._serialize_candidate(r, dist_km))
 
-        # Nới lỏng bộ lọc nếu điều kiện tiện ích quá ngặt nghèo dẫn đến 0 kết quả
         if not candidates and any(required_amenities.values()):
             relaxed_q = (
                 db.query(Restaurant)

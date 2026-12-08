@@ -1,4 +1,4 @@
-"""
+﻿"""
 ==============================================================================
 TASK TE9C67F: KIỂM THỬ HIỆU NĂNG TRUY VẤN KHÔNG GIAN & BỘ LỌC (NFR-01, NFR-04)
 - Kiểm tra EXPLAIN QUERY PLAN trực tiếp trên CSDL.

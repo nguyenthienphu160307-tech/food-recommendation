@@ -1,4 +1,4 @@
-"""
+﻿"""
 Task TE9C67A: Kiểm thử độ chính xác NLP với 50 câu hỏi tiếng Việt thực tế (Mục 9.1 SRS).
 Chạy kiểm thử & xem báo cáo: pytest tests/test_nlp_50_scenarios.py -v -s
 """

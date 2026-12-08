@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -44,9 +44,9 @@
     <header class="topbar">
         <strong>⚡ Smart Dining Admin — UC-06c & UC-06d</strong>
         <div>
-            <a href="admin.html">Dashboard</a>
-            <a href="admin-restaurants.html">Nhà hàng</a>
-            <a href="index.html">Trang chủ</a>
+            <a href="/admin.html">Dashboard</a>
+            <a href="/admin-restaurants.html">Nhà hàng</a>
+            <a href="/index.html">Trang chủ</a>
         </div>
     </header>
 
@@ -200,17 +200,51 @@
 
         async function deleteReview(reviewId) {
             if (!confirm('Xóa đánh giá vi phạm #' + reviewId + '?')) return;
+            const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
             try {
-                await fetch(`/api/reviews/${reviewId}?user_id=1&is_admin=true`, { method: 'DELETE' });
+                const res = await fetch(`/api/reviews/${reviewId}?user_id=0&is_admin=true`, {
+                    method: 'DELETE',
+                    headers: token ? { Authorization: `Bearer ${token}` } : {}
+                });
+                if (!res.ok) {
+                    const body = await res.json().catch(() => ({}));
+                    throw new Error(body.detail || 'Không thể xóa đánh giá.');
+                }
+                reviews = reviews.filter(r => r.id !== reviewId);
+                renderReviews();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        async function loadReviewsFromAPI() {
+            const token = localStorage.getItem('access_token') || localStorage.getItem('auth_token') || localStorage.getItem('smart_dining_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/reviews/admin/all?page=1&limit=200', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const body = await res.json();
+                    if (Array.isArray(body.data)) {
+                        reviews = body.data.map(r => ({
+                            id: r.id,
+                            restaurant_name: r.restaurant_name,
+                            user_name: r.user_name,
+                            rating: r.rating,
+                            comment: r.comment || 'Không có nội dung'
+                        }));
+                        renderReviews();
+                    }
+                }
             } catch (_) {}
-            reviews = reviews.filter(r => r.id !== reviewId);
-            renderReviews();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             renderUsers();
             renderReviews();
             loadUsersFromAPI();
+            loadReviewsFromAPI();
         });
     </script>
 </body>

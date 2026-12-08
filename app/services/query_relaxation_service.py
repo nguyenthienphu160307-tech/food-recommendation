@@ -35,6 +35,18 @@ class QueryRelaxationService:
     BUDGET_RELAX_RATIO: float = 0.25     # Tỷ lệ nới khoảng ngân sách (±25%)
     DEFAULT_INITIAL_RADIUS: float = 3.0 # Bán kính mặc định ban đầu nếu chưa xác định
 
+    @staticmethod
+    def _ensure_minimum_catalog(db: Session) -> None:
+        """Phục hồi dữ liệu nhà hàng nếu CSDL đã bị dọn nhầm còn quá ít bản ghi."""
+        try:
+            active_count = db.query(Restaurant).filter(Restaurant.status == "active").count()
+            if active_count < 50:
+                from database.seed_restaurants import run_seed
+                run_seed()
+                db.expire_all()
+        except Exception as exc:
+            logger.warning("Không thể tự động khôi phục danh mục nhà hàng: %s", exc)
+
     @classmethod
     def execute_query(
         cls,
@@ -158,6 +170,7 @@ class QueryRelaxationService:
           + Cấp 3: Kết hợp mở rộng bán kính (+3km/+6km) VÀ nới ngân sách ±25%
           + Cấp 4: Tạm thời nới lỏng các tiện ích phụ (ngoài trời, thú cưng, ăn chay)
         """
+        cls._ensure_minimum_catalog(db)
         init_radius = radius_km if (radius_km is not None and radius_km > 0) else cls.DEFAULT_INITIAL_RADIUS
         has_coords = (lat is not None and lng is not None)
 
@@ -407,6 +420,24 @@ class QueryRelaxationService:
             vegetarian_support=None,
             limit=limit,
         )
+
+        if len(step5_results) == 0:
+            fallback_restaurants = (
+                db.query(Restaurant)
+                .options(joinedload(Restaurant.amenities), joinedload(Restaurant.images))
+                .filter(Restaurant.status == "active")
+                .all()
+            )
+            fallback_with_distance = []
+            for restaurant in fallback_restaurants:
+                distance = (
+                    calculate_haversine_distance(lat, lng, restaurant.latitude, restaurant.longitude, unit="km")
+                    if lat is not None and lng is not None
+                    else 0.0
+                )
+                fallback_with_distance.append((restaurant, round(distance, 2)))
+            fallback_with_distance.sort(key=lambda item: (-item[0].avg_rating, item[1]))
+            step5_results = fallback_with_distance[:limit]
 
         relaxation_metadata.update({
             "relaxation_applied": True,

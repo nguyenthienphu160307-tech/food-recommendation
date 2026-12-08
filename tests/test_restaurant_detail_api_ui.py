@@ -1,4 +1,4 @@
-"""
+﻿"""
 ==============================================================================
 UNIT & INTEGRATION TESTS: API & TRANG CHI TIẾT NHÀ HÀNG, TIỆN ÍCH VÀ THỰC ĐƠN (FR-09)
 MÃ TASK: TE9C662
@@ -303,7 +303,7 @@ def test_frontend_routes_served():
 def test_frontend_detail_html_components():
     """Kiểm tra nội dung file frontend/restaurant-detail.html chứa đầy đủ các thành phần bắt buộc."""
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    detail_html_path = os.path.join(project_root, "frontend", "restaurant-detail.html")
+    detail_html_path = os.path.join(project_root, "frontend", "html", "restaurant-detail.html")
     assert os.path.exists(detail_html_path), "File frontend/restaurant-detail.html không tồn tại!"
 
     with open(detail_html_path, "r", encoding="utf-8") as f:
@@ -358,7 +358,7 @@ def test_frontend_detail_html_components():
 def test_frontend_index_integration():
     """Kiểm tra frontend/index.html đã tích hợp liên kết mở trang restaurant-detail.html."""
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    index_html_path = os.path.join(project_root, "frontend", "index.html")
+    index_html_path = os.path.join(project_root, "frontend", "html", "index.html")
     assert os.path.exists(index_html_path)
 
     with open(index_html_path, "r", encoding="utf-8") as f:

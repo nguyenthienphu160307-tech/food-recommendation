@@ -35,8 +35,8 @@ if not exist "food_recommendation.db" (
 )
 
 echo [5/5] Khoi dong may chu tai http://127.0.0.1:8000 ...
-echo   - Giao dien Web:   http://127.0.0.1:8000/frontend/index.html
-echo   - Trang Admin:     http://127.0.0.1:8000/frontend/admin-restaurants.html
+echo   - Giao dien Web:   http://127.0.0.1:8000/index.html
+echo   - Trang Admin:     http://127.0.0.1:8000/admin.html
 echo   - Tai lieu API:    http://127.0.0.1:8000/docs
 python run.py
 pause

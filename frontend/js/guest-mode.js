@@ -78,7 +78,7 @@ const GuestModeGuard = {
         badge.style.display = 'flex';
         badge.innerHTML = left > 0
             ? `<span>👋 Chế độ Khách: còn <strong>${left}/${this.MAX_FREE_CHATS}</strong> lượt hỏi AI miễn phí</span>`
-            : `<span>🔒 Đã hết lượt hỏi miễn phí — <a href="login.html" style="color:#e11d48;font-weight:700;">Đăng nhập ngay</a></span>`;
+            : `<span>🔒 Đã hết lượt hỏi miễn phí — <a href="/login.html" style="color:#e11d48;font-weight:700;">Đăng nhập ngay</a></span>`;
     },
 
     /**
@@ -133,10 +133,10 @@ const GuestModeGuard = {
                 <h3 id="guest-modal-title" style="font-size:1.15rem;margin-bottom:8px;color:var(--text-primary);"></h3>
                 <p id="guest-modal-desc" style="font-size:0.88rem;color:var(--text-secondary);line-height:1.55;margin-bottom:20px;"></p>
                 <div style="display:flex;flex-direction:column;gap:10px;">
-                    <a href="login.html" class="btn-ai-ask" style="height:42px;justify-content:center;text-decoration:none;border-radius:10px;font-size:0.9rem;">
+                    <a href="/login.html" class="btn-ai-ask" style="height:42px;justify-content:center;text-decoration:none;border-radius:10px;font-size:0.9rem;">
                         Đăng nhập ngay
                     </a>
-                    <a href="register.html" style="height:40px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;border:1px solid var(--border);background:var(--bg-subtle);color:var(--text-primary);font-size:0.86rem;font-weight:600;">
+                    <a href="/register.html" style="height:40px;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;border:1px solid var(--border);background:var(--bg-subtle);color:var(--text-primary);font-size:0.86rem;font-weight:600;">
                         Tạo tài khoản miễn phí
                     </a>
                     <button type="button" onclick="GuestModeGuard.closeLoginPrompt()" style="background:transparent;border:none;color:var(--text-muted);font-size:0.82rem;cursor:pointer;padding:6px;">

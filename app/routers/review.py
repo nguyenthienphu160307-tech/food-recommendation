@@ -1,8 +1,13 @@
-from typing import Optional
+from typing import Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
+from sqlalchemy import desc
 
 from app.core.database import get_db
+from app.core.rbac import get_current_admin, get_current_user, RoleName
+from app.models.review import RestaurantReview
+from app.models.restaurant import Restaurant
+from app.models.user import User
 from app.services.review_service import ReviewService
 from app.schemas.review import (
     ReviewCreateRequest,
@@ -16,6 +21,18 @@ from app.schemas.review import (
 router = APIRouter(prefix="/api/reviews", tags=["Đánh giá & Nhận xét Nhà hàng (Reviews - TSK-51)"])
 
 
+def _is_actual_user(value: object) -> bool:
+    return hasattr(value, "id") and hasattr(value, "status")
+
+
+def _validate_review_owner(payload_user_id: int, current_user: Optional[User]) -> None:
+    if _is_actual_user(current_user) and current_user.id != payload_user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Người dùng gửi đánh giá không khớp tài khoản đang đăng nhập.",
+        )
+
+
 @router.post(
     "",
     response_model=ReviewResponse,
@@ -24,7 +41,8 @@ router = APIRouter(prefix="/api/reviews", tags=["Đánh giá & Nhận xét Nhà 
 )
 def create_review(
     payload: ReviewCreateRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
 ):
     """
     API Chấm điểm và gửi nhận xét cho nhà hàng:
@@ -33,6 +51,7 @@ def create_review(
     - Nếu đã đánh giá rồi, hệ thống trả về HTTP 409 Conflict yêu cầu sử dụng API chỉnh sửa (PUT).
     - Sau khi lưu, tự động tính toán lại `avg_rating` và `total_reviews` trong bảng `Restaurants`.
     """
+    _validate_review_owner(payload.user_id, current_user)
     review = ReviewService.create_review(
         db=db,
         restaurant_id=payload.restaurant_id,
@@ -72,7 +91,8 @@ def create_review(
 def update_review(
     review_id: int,
     payload: ReviewUpdateRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
 ):
     """
     API Chỉnh sửa đánh giá cũ của người dùng (BR-06 cho phép sửa):
@@ -80,6 +100,7 @@ def update_review(
     - Kiểm tra bảo mật: Chỉ chính chủ mới có quyền sửa đánh giá của mình (403 Forbidden).
     - Tự động cập nhật lại `avg_rating` trong bảng `Restaurants`.
     """
+    _validate_review_owner(payload.user_id, current_user)
     review = ReviewService.update_review(
         db=db,
         review_id=review_id,
@@ -155,13 +176,15 @@ def get_restaurant_reviews(
 def get_my_review(
     restaurant_id: int,
     user_id: int = Query(..., description="Mã ID người dùng đã đăng nhập"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
 ):
     """
     API kiểm tra xem người dùng hiện tại đã đánh giá nhà hàng này hay chưa:
     - Nếu đã đánh giá: Trả về thông tin đánh giá để hiển thị form chỉnh sửa.
     - Nếu chưa đánh giá: Trả về null.
     """
+    _validate_review_owner(user_id, current_user)
     review = ReviewService.get_user_review_for_restaurant(
         db=db,
         restaurant_id=restaurant_id,
@@ -191,6 +214,53 @@ def get_my_review(
     )
 
 
+@router.get(
+    "/admin/all",
+    summary="Admin lấy tất cả đánh giá để kiểm duyệt",
+)
+def get_all_reviews_for_admin(
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=200),
+    db: Session = Depends(get_db),
+    admin: User = Depends(get_current_admin),
+) -> Dict[str, Any]:
+    query = db.query(RestaurantReview)
+    total = query.count()
+    reviews = (
+        query.order_by(desc(RestaurantReview.created_at), desc(RestaurantReview.id))
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
+
+    items = []
+    for review in reviews:
+        restaurant = db.query(Restaurant).filter(Restaurant.id == review.restaurant_id).first()
+        user = db.query(User).filter(User.id == review.user_id).first()
+        profile = user.profile if user else None
+        items.append({
+            "id": review.id,
+            "restaurant_id": review.restaurant_id,
+            "restaurant_name": restaurant.name if restaurant else f"Nhà hàng #{review.restaurant_id}",
+            "user_id": review.user_id,
+            "user_name": profile.full_name if profile else (user.email.split("@")[0] if user and user.email else "Người dùng"),
+            "rating": review.rating,
+            "comment": review.comment,
+            "created_at": review.created_at.isoformat() if review.created_at else None,
+            "updated_at": review.updated_at.isoformat() if review.updated_at else None,
+        })
+
+    return {
+        "status": "success",
+        "data": items,
+        "pagination": {
+            "page": page,
+            "limit": limit,
+            "total_items": total,
+        },
+    }
+
+
 @router.delete(
     "/{review_id}",
     response_model=DeleteReviewResponse,
@@ -201,7 +271,8 @@ def delete_review(
     review_id: int,
     user_id: int = Query(..., description="Mã ID người dùng sở hữu đánh giá"),
     is_admin: bool = Query(False, description="Cờ xác nhận quyền Admin"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: Optional[User] = Depends(get_current_user),
 ):
     """
     API Xóa đánh giá:
@@ -210,6 +281,15 @@ def delete_review(
     """
     if hasattr(is_admin, "default"):
         is_admin = is_admin.default
+
+    if _is_actual_user(current_user):
+        roles = [ur.role.name for ur in current_user.user_roles if ur.role]
+        is_admin = RoleName.ADMIN in roles
+        if not is_admin and current_user.id != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Bạn không có quyền xóa đánh giá của người dùng khác.",
+            )
 
     # Lấy restaurant_id trước khi xóa để trả về trong response
     review = db.query(ReviewService.recalculate_restaurant_rating.__globals__["RestaurantReview"]).filter_by(id=review_id).first()

@@ -1,14 +1,10 @@
-"""
-Router quản lý Nhà hàng, Bộ lọc đa điều kiện kết hợp (TSK-23 / FR-07 / UC-04),
-Chi tiết Nhà hàng kèm Thực đơn & Hình ảnh (TSK-25 / FR-09) và Quản lý Tiện ích (TSK-26).
-"""
-
 import math
 from typing import Dict, List, Optional, Tuple
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload
+
 from app.core.database import get_db
 from app.models.restaurant import Restaurant, RestaurantAmenity, RestaurantMenu
 from app.schemas.restaurant import (
@@ -24,21 +20,17 @@ from app.schemas.restaurant import (
     RestaurantListResponse,
     RestaurantOpenStatusResponse,
 )
-from app.services.geo_service import (
-    calculate_bounding_box,
-    calculate_haversine_distance,
-    format_distance_display,
-)
-from app.services.open_hours_service import (
-    check_restaurant_open_status,
-    get_vietnam_now,
-)
+from app.services.geo_service import calculate_bounding_box, calculate_haversine_distance
+from app.services.open_hours_service import check_restaurant_open_status, get_vietnam_now
+from app.services.query_relaxation_service import QueryRelaxationService
 
 router = APIRouter(prefix="/api/restaurants", tags=["Nhà hàng & Bộ lọc đa điều kiện (Restaurants)"])
 
+VALID_SORT_MODES = {"default", "distance", "rating", "price_asc", "price_desc"}
+
 
 class AmenityUpdateRequest(BaseModel):
-    """Schema cập nhật 5 tiện ích nhà hàng dành cho Admin (TSK-26)."""
+    """Schema cập nhật 5 tiện ích nhà hàng."""
     has_parking: bool = Field(False, description="Có bãi đỗ ô tô / xe máy")
     has_private_room: bool = Field(False, description="Có phòng riêng yên tĩnh")
     has_outdoor: bool = Field(False, description="Có không gian ngoài trời / sân vườn")
@@ -47,7 +39,7 @@ class AmenityUpdateRequest(BaseModel):
 
 
 def _build_list_item(r: Restaurant) -> RestaurantListItemResponse:
-    """Chuyển đổi thực thể ORM Restaurant sang DTO trả về cho Frontend."""
+    """Chuyển đổi thực thể ORM Restaurant sang DTO trả về."""
     cover_image_url = None
     if r.images:
         cover_img = next((img for img in r.images if img.is_cover), None)
@@ -88,23 +80,18 @@ def _build_list_item(r: Restaurant) -> RestaurantListItemResponse:
     "/{restaurant_id}/open-status",
     response_model=RestaurantOpenStatusResponse,
     status_code=status.HTTP_200_OK,
-    summary="Kiểm tra chi tiết trạng thái giờ mở cửa theo thời gian thực (BR-03 / TSK-37)"
+    summary="Kiểm tra trạng thái giờ mở cửa theo thời gian thực",
 )
 def get_restaurant_open_status(
     restaurant_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-    """
-    API kiểm tra chi tiết trạng thái đóng/mở cửa của một nhà hàng cụ thể theo thời gian thực:
-    - Múi giờ chuẩn: Việt Nam (UTC+7).
-    - Phân tích chuỗi `open_hours` (ca thường, ca gãy, qua đêm, 24/7).
-    - Trả về nhãn trạng thái và điểm thưởng ưu tiên xếp hạng (BR-03).
-    """
+    """Kiểm tra trạng thái đóng/mở cửa của nhà hàng theo múi giờ Việt Nam (UTC+7)."""
     restaurant = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not restaurant:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}."
+            detail=f"Không tìm thấy nhà hàng với ID={restaurant_id}.",
         )
 
     now_vn = get_vietnam_now()
@@ -120,18 +107,15 @@ def get_restaurant_open_status(
         detail_text=open_info["detail_text"],
         badge_color=open_info["badge_color"],
         bonus_score=open_info["bonus_score"],
-        checked_at=now_vn.isoformat()
+        checked_at=now_vn.isoformat(),
     )
-
-
-VALID_SORT_MODES = {"default", "distance", "rating", "price_asc", "price_desc"}
 
 
 def _serialize_restaurant(
     r: Restaurant,
     distance_km: Optional[float] = None,
 ) -> RestaurantFilterItemResponse:
-    """Chuyển đổi ORM Restaurant sang schema response kèm ảnh bìa và 5 tiện ích."""
+    """Chuyển đổi ORM Restaurant sang schema response kèm ảnh bìa, tiện ích và trạng thái mở cửa."""
     cover_image_url = None
     if r.images:
         cover_img = next((img for img in r.images if img.is_cover), None)
@@ -230,9 +214,7 @@ def _query_filtered_restaurants(
     page: int = 1,
     limit: int = 20,
 ) -> Tuple[List[RestaurantFilterItemResponse], PaginationMetadata]:
-    """
-    Thực thi truy vấn lọc nhà hàng đa điều kiện kết hợp (FR-07 / UC-04 / TE9C660).
-    """
+    """Thực thi truy vấn lọc nhà hàng đa điều kiện kết hợp."""
     _validate_filter_params(price_min, price_max, lat, lng, radius_km, sort_by)
 
     query = db.query(Restaurant).options(
@@ -334,7 +316,7 @@ def _query_filtered_restaurants(
     "/filter",
     response_model=RestaurantFilterResponse,
     status_code=status.HTTP_200_OK,
-    summary="Lọc nhà hàng đa điều kiện kết hợp (FR-07, UC-04 - TE9C660)",
+    summary="Lọc nhà hàng đa điều kiện kết hợp",
 )
 def filter_restaurants(
     keyword: Optional[str] = Query(None, description="Từ khóa tìm kiếm theo tên, địa chỉ, mô tả"),
@@ -345,14 +327,14 @@ def filter_restaurants(
     lng: Optional[float] = Query(None, ge=-180.0, le=180.0, description="Kinh độ người dùng"),
     radius_km: Optional[float] = Query(None, gt=0.0, le=100.0, description="Bán kính khoảng cách tối đa (km)"),
     min_rating: Optional[float] = Query(None, ge=0.0, le=5.0, description="Điểm đánh giá tối thiểu (0.0 - 5.0)"),
-    has_parking: Optional[bool] = Query(None, description="Tiện ích 1: Có chỗ đậu ô tô"),
-    has_private_room: Optional[bool] = Query(None, description="Tiện ích 2: Có phòng riêng"),
-    has_outdoor: Optional[bool] = Query(None, description="Tiện ích 3: Có không gian ngoài trời"),
-    pet_friendly: Optional[bool] = Query(None, description="Tiện ích 4: Thân thiện với thú cưng"),
-    vegetarian_support: Optional[bool] = Query(None, description="Tiện ích 5: Có hỗ trợ món chay"),
+    has_parking: Optional[bool] = Query(None, description="Có chỗ đậu ô tô"),
+    has_private_room: Optional[bool] = Query(None, description="Có phòng riêng"),
+    has_outdoor: Optional[bool] = Query(None, description="Có không gian ngoài trời"),
+    pet_friendly: Optional[bool] = Query(None, description="Thân thiện với thú cưng"),
+    vegetarian_support: Optional[bool] = Query(None, description="Có hỗ trợ món chay"),
     sort_by: str = Query("default", description="Sắp xếp: default, distance, rating, price_asc, price_desc"),
     status_filter: str = Query("active", description="Trạng thái nhà hàng ('active', 'all')"),
-    auto_relax: bool = Query(False, description="Tự động nới lỏng bán kính (+3km) hoặc ngân sách (±25%) khi 0 kết quả (TE9C66F)"),
+    auto_relax: bool = Query(False, description="Tự động nới lỏng bán kính (+3km) hoặc ngân sách (±25%) khi 0 kết quả"),
     page: int = Query(1, ge=1, description="Số thứ tự trang"),
     limit: int = Query(20, ge=1, le=200, description="Số lượng kết quả mỗi trang"),
     db: Session = Depends(get_db),
@@ -380,7 +362,6 @@ def filter_restaurants(
 
     relaxation_meta = None
     if auto_relax and len(items) == 0:
-        from app.services.query_relaxation_service import QueryRelaxationService
         rel_results, rel_meta = QueryRelaxationService.relax_and_search(
             db=db,
             lat=lat,
@@ -437,7 +418,7 @@ def filter_restaurants(
     "",
     response_model=RestaurantListResponse,
     status_code=status.HTTP_200_OK,
-    summary="Lấy danh sách nhà hàng có phân trang & hỗ trợ lọc đa điều kiện (TSK-09 / TE9C660)",
+    summary="Lấy danh sách nhà hàng có phân trang & bộ lọc đa điều kiện",
 )
 def get_restaurants(
     page: int = Query(1, ge=1, description="Số thứ tự trang (bắt đầu từ 1)"),
@@ -505,7 +486,7 @@ def get_restaurants(
     "/{restaurant_id}",
     response_model=RestaurantDetailResponse,
     status_code=status.HTTP_200_OK,
-    summary="Chi tiết một nhà hàng: thực đơn, thư viện ảnh, tiện ích (TSK-25 / FR-09)"
+    summary="Chi tiết một nhà hàng kèm thực đơn, thư viện ảnh và tiện ích",
 )
 def get_restaurant_detail(
     restaurant_id: int,
@@ -518,6 +499,7 @@ def get_restaurant_detail(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Vui lòng cung cấp đầy đủ cả hai tọa độ lat và lng.",
         )
+
     restaurant = (
         db.query(Restaurant)
         .options(
@@ -534,18 +516,32 @@ def get_restaurant_detail(
     base = _build_list_item(restaurant)
     distance_km = None
     if lat is not None and lng is not None:
-        distance_km = round(calculate_haversine_distance(lat, lng, restaurant.latitude, restaurant.longitude, unit="km"), 2)
+        distance_km = round(
+            calculate_haversine_distance(lat, lng, restaurant.latitude, restaurant.longitude, unit="km"),
+            2,
+        )
+
     menus = sorted(restaurant.menus, key=lambda m: (m.display_order, m.id))
     images = sorted(restaurant.images, key=lambda i: (i.display_order, i.id))
+
     return RestaurantDetailResponse(
         **base.model_dump(),
         distance_km=distance_km,
         menus=[
             MenuCategoryResponse(
-                id=m.id, name=m.name, description=m.description, display_order=m.display_order,
+                id=m.id,
+                name=m.name,
+                description=m.description,
+                display_order=m.display_order,
                 items=[
-                    {"id": it.id, "name": it.name, "description": it.description, "price": it.price,
-                    "image_url": it.image_url, "is_available": it.is_available}
+                    {
+                        "id": it.id,
+                        "name": it.name,
+                        "description": it.description,
+                        "price": it.price,
+                        "image_url": it.image_url,
+                        "is_available": it.is_available,
+                    }
                     for it in sorted(m.items, key=lambda x: x.id)
                 ],
             )
@@ -559,14 +555,13 @@ def get_restaurant_detail(
     "/{restaurant_id}/amenities",
     response_model=AmenityResponse,
     status_code=status.HTTP_200_OK,
-    summary="Cập nhật 5 cờ tiện ích của nhà hàng (TSK-26)"
+    summary="Cập nhật 5 tiện ích của nhà hàng",
 )
 def update_restaurant_amenities(
     restaurant_id: int,
     payload: AmenityUpdateRequest,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
-    """API quản lý tiện ích nhà hàng dành cho Admin (Task TSK-26)."""
     restaurant = db.query(Restaurant).filter(Restaurant.id == restaurant_id).first()
     if not restaurant:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Không tìm thấy nhà hàng.")

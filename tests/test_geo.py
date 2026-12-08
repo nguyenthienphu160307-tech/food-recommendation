@@ -1,4 +1,4 @@
-"""Unit tests for Geospatial Haversine & Bounding Box service (Task TE9C651)."""
+﻿"""Unit tests for Geospatial Haversine & Bounding Box service (Task TE9C651)."""
 
 import pytest
 from app.services.geo_service import (

@@ -1,11 +1,7 @@
-"""
-Task TE9C675: Thực thi Quy tắc giới hạn cho Khách chưa đăng nhập (Guest Mode - BR-02).
-- Cho phép tìm kiếm cơ bản không cần đăng nhập.
-- Giới hạn tối đa 3 lượt chat AI miễn phí cho mỗi Guest (theo X-Guest-Id hoặc IP).
-"""
-
 from typing import Dict, Optional
 from fastapi import HTTPException, Request, status
+import jwt
+from app.core.security import decode_jwt_token
 
 GUEST_MAX_FREE_CHAT_TURNS = 3
 _guest_chat_usage: Dict[str, int] = {}
@@ -13,12 +9,18 @@ _guest_chat_usage: Dict[str, int] = {}
 
 def enforce_guest_chat_limit(request: Request) -> Optional[int]:
     """
-    Kiểm tra nếu request KHÔNG có Bearer token (Guest) thì áp giới hạn 3 lượt chat miễn phí.
-    Trả về số lượt còn lại nếu là Guest, hoặc None nếu là User đã đăng nhập.
+    Kiểm tra nếu request KHÔNG có Access Token JWT hợp lệ (Guest) thì áp giới hạn 3 lượt chat miễn phí (BR-02).
     """
     auth_header = request.headers.get("Authorization", "")
-    if auth_header.startswith("Bearer ") and len(auth_header.split(" ", 1)[1].strip()) > 10:
-        return None  # Đã đăng nhập -> không giới hạn
+    if auth_header.startswith("Bearer "):
+        token = auth_header.split(" ", 1)[1].strip()
+        if token:
+            try:
+                payload = decode_jwt_token(token)
+                if payload.get("type") == "access" and payload.get("sub"):
+                    return None
+            except (jwt.PyJWTError, Exception):
+                pass
 
     guest_key = (
         request.headers.get("X-Guest-Id")
@@ -44,5 +46,4 @@ def enforce_guest_chat_limit(request: Request) -> Optional[int]:
 
 
 def reset_guest_chat_usage() -> None:
-    """Dùng cho unit test để reset bộ đếm."""
     _guest_chat_usage.clear()

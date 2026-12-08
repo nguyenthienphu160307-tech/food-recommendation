@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """
 ==============================================================================
 AUTOMATED TEST SUITE: GIAO DIỆN BỘ LỌC ĐA ĐIỀU KIỆN (FILTER BAR & DRAWER)

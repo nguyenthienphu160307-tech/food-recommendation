@@ -44,7 +44,7 @@ class LLMService:
     """Tầng Service xử lý kết nối LLM (Gemini / OpenAI) và lưu trữ SearchCriteria."""
 
     # Model defaults
-    GEMINI_MODELS = ["gemini-2.5-flash", "gemini-1.5-flash"]
+    GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"]
     OPENAI_DEFAULT_MODEL = "gpt-4o-mini"
 
     @classmethod

@@ -648,7 +648,7 @@ class FoodAIMapComponent {
                         </div>
                         <div class="popup-address" title="${v.address}">${v.address}</div>
                         <div class="popup-footer">
-                            <span class="popup-price">${priceMin.toLocaleString()}đ - ${priceMax.toLocaleString()}đ</span>
+                            <span class="popup-price">${priceMin.toLocaleString()}Ä' - ${priceMax.toLocaleString()}Ä'</span>
                             <div class="popup-actions">
                                 <a href="${gmapsUrl}" target="_blank" class="popup-btn-directions" title="Chỉ đường Google Maps">
                                     Chỉ đường ↗

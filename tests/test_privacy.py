@@ -1,4 +1,4 @@
-"""
+﻿"""
 test_privacy.py — Kiểm thử Cơ chế Bảo vệ Quyền riêng tư Vị trí GPS (TSK-20)
 ============================================================================
 Kiểm thử toàn diện 8 ca kiểm thử theo tiêu chuẩn BR-08 và NFR-07:

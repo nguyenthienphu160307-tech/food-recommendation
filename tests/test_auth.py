@@ -1,4 +1,4 @@
-import sys
+﻿import sys
 import os
 
 # Thêm thư mục gốc dự án vào sys.path để import app.* không bị lỗi

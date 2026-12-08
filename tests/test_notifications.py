@@ -1,4 +1,4 @@
-"""
+﻿"""
 Bộ kiểm thử Tự động cho Task TSK-48 / PBI-17:
 Xây dựng Hệ thống Thông báo người dùng (Notifications Service)
 Mô tả: Tạo và gửi thông báo vào bảng Notifications khi người dùng nhận phản hồi đánh giá hoặc thông báo hệ thống; API đánh dấu đã đọc (is_read).
