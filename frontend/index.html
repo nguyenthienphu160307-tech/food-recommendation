@@ -998,6 +998,414 @@
         .footer-col p { line-height: 1.6; margin-bottom: 6px; }
         .footer-col a { display: block; color: var(--text-secondary); text-decoration: none; margin-bottom: 8px; }
         .footer-col a:hover { color: var(--brand-red); }
+
+        /* Modern immersive discovery skin */
+        :root[data-theme="light"] {
+            --bg-page: #f5f7f4;
+            --bg-surface: rgba(255, 255, 255, 0.94);
+            --bg-subtle: #edf1ec;
+            --text-primary: #18211d;
+            --text-secondary: #526158;
+            --text-muted: #748078;
+            --border: rgba(27, 52, 40, 0.12);
+            --brand-red: #d84a35;
+            --brand-red-hover: #b93a28;
+            --brand-green: #34745a;
+            --shadow-sm: 0 2px 10px rgba(36, 61, 48, 0.06);
+            --shadow-md: 0 14px 32px rgba(36, 61, 48, 0.12);
+            --shadow-lg: 0 24px 60px rgba(36, 61, 48, 0.18);
+        }
+
+        body {
+            background:
+                linear-gradient(rgba(40, 72, 55, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(40, 72, 55, 0.025) 1px, transparent 1px),
+                var(--bg-page);
+            background-size: 28px 28px;
+        }
+
+        .topbar {
+            height: 76px;
+            padding: 10px 30px;
+            border: 0;
+            border-bottom: 1px solid rgba(27, 52, 40, 0.09);
+            background: rgba(250, 252, 249, 0.86);
+            backdrop-filter: blur(18px) saturate(140%);
+        }
+
+        :root[data-theme="dark"] .topbar,
+        :root[data-theme="dark"] .filter-ribbon {
+            background: rgba(20, 20, 23, 0.88);
+        }
+
+        .logo-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #ef735d, #c83e2c);
+            box-shadow:
+                0 8px 18px rgba(216, 74, 53, 0.24),
+                inset 0 1px rgba(255, 255, 255, 0.34);
+            transform: translateZ(16px);
+        }
+
+        .location-pill,
+        .account-trigger,
+        .btn-icon-only {
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-wrapper { max-width: 620px; }
+
+        .search-bar {
+            height: 48px;
+            border-radius: 14px;
+            border: 1px solid rgba(27, 52, 40, 0.14);
+            background: rgba(255, 255, 255, 0.82);
+            box-shadow:
+                0 10px 26px rgba(36, 61, 48, 0.08),
+                inset 0 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--brand-green);
+            box-shadow: 0 14px 32px rgba(52, 116, 90, 0.14);
+        }
+
+        .btn-ai-ask {
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(145deg, #e45d48, #c94330);
+            box-shadow: 0 7px 16px rgba(216, 74, 53, 0.22);
+        }
+
+        .filter-ribbon {
+            top: 76px;
+            padding: 12px 30px 10px;
+            border-bottom: 1px solid rgba(27, 52, 40, 0.09);
+            background: rgba(250, 252, 249, 0.9);
+            backdrop-filter: blur(16px) saturate(140%);
+            box-shadow: 0 8px 24px rgba(36, 61, 48, 0.05);
+        }
+
+        .filter-drawer-trigger-btn,
+        .filter-pill.active,
+        .drawer-btn-apply {
+            border: 0;
+            background: linear-gradient(145deg, #3d8063, #2d684f);
+            box-shadow:
+                0 8px 18px rgba(52, 116, 90, 0.18),
+                inset 0 1px rgba(255, 255, 255, 0.22);
+        }
+
+        .filter-pill:not(.active),
+        .radius-filters .filter-pill {
+            border-color: rgba(27, 52, 40, 0.10);
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .discovery-layout {
+            perspective: 1400px;
+            min-height: calc(100vh - 180px);
+        }
+
+        .listings-column {
+            padding: 30px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.38), transparent 50%);
+        }
+
+        .listings-header h2 {
+            font-size: 1.32rem;
+            letter-spacing: -0.035em;
+        }
+
+        .cards-grid {
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 20px;
+        }
+
+        .venue-card {
+            border: 1px solid rgba(27, 52, 40, 0.11);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow:
+                0 10px 26px rgba(36, 61, 48, 0.08),
+                inset 0 1px rgba(255, 255, 255, 0.9);
+            transform-style: preserve-3d;
+            transition:
+                transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 180ms ease,
+                border-color 180ms ease;
+            will-change: transform;
+        }
+
+        .venue-card:hover {
+            border-color: rgba(52, 116, 90, 0.28);
+            box-shadow:
+                0 24px 44px rgba(36, 61, 48, 0.16),
+                0 8px 18px rgba(36, 61, 48, 0.08);
+        }
+
+        .venue-card .venue-img-wrap,
+        .venue-card .venue-body {
+            transform: translateZ(8px);
+        }
+
+        .venue-img-wrap {
+            height: 188px;
+            overflow: hidden;
+        }
+
+        .venue-img-wrap img {
+            transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .venue-card:hover .venue-img-wrap img {
+            transform: scale(1.055);
+        }
+
+        .match-badge {
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(24, 33, 29, 0.78);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+        }
+
+        .fav-btn {
+            box-shadow: 0 8px 20px rgba(24, 33, 29, 0.14);
+        }
+
+        .venue-name {
+            letter-spacing: -0.018em;
+        }
+
+        .rating-pill {
+            background: #fff5ec;
+            color: #a14a24;
+        }
+
+        .venue-tags {
+            border-top-color: rgba(27, 52, 40, 0.08);
+        }
+
+        .map-column {
+            top: 136px;
+            height: calc(100vh - 136px);
+            border-left: 1px solid rgba(27, 52, 40, 0.10);
+            box-shadow: -16px 0 36px rgba(36, 61, 48, 0.05);
+        }
+
+        #main-map {
+            background: #edf1ec;
+        }
+
+        .ai-drawer {
+            right: 20px;
+            bottom: 20px;
+            border: 1px solid rgba(27, 52, 40, 0.14);
+            border-radius: 20px;
+            box-shadow: 0 28px 70px rgba(36, 61, 48, 0.24);
+            backdrop-filter: blur(20px);
+        }
+
+        .ai-drawer-header {
+            background: linear-gradient(135deg, #1e3328, #315d48);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .bubble-ai {
+            border-radius: 14px 14px 14px 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bubble-user {
+            border-radius: 14px 14px 4px 14px;
+            background: linear-gradient(145deg, #e45d48, #c94330);
+        }
+
+        #floating-chat-trigger {
+            width: 60px;
+            height: 60px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            background: linear-gradient(145deg, #e45d48, #c94330) !important;
+            box-shadow:
+                0 16px 32px rgba(216, 74, 53, 0.30),
+                inset 0 1px rgba(255, 255, 255, 0.34);
+            transform: translateZ(20px);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #floating-chat-trigger { animation: softFloat 3.6s ease-in-out infinite; }
+            @keyframes softFloat {
+                0%, 100% { transform: translateY(0) rotate(-1deg); }
+                50% { transform: translateY(-7px) rotate(1deg); }
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .topbar { height: auto; min-height: 76px; }
+            .filter-ribbon { top: 76px; }
+            .map-column { top: 0; height: 380px; box-shadow: none; }
+            .listings-column { padding: 24px 20px; }
+        }
+
+        @media (max-width: 768px) {
+            body { background-size: 22px 22px; }
+
+            .topbar {
+                min-height: 68px;
+                height: 68px;
+                display: grid;
+                grid-template-columns: 42px minmax(0, 1fr) auto;
+                gap: 8px;
+                padding: 8px 12px;
+            }
+
+            .topbar-left { gap: 0; }
+            .topbar-left .location-pill { display: none; }
+            .logo { gap: 0; }
+            .logo span { display: none; }
+            .logo-mark { width: 40px; height: 40px; border-radius: 11px; }
+
+            .search-wrapper { min-width: 0; }
+            .search-bar {
+                height: 42px;
+                border-radius: 12px;
+                padding-left: 11px;
+            }
+            .search-bar input {
+                min-width: 0;
+                padding: 0 7px;
+                font-size: 0.82rem;
+            }
+            .btn-ai-ask { width: 38px; padding: 0; justify-content: center; }
+            .btn-ai-ask span { display: none; }
+            .btn-ai-ask::after { content: "AI"; font-size: 0.72rem; }
+
+            .topbar-right { gap: 6px; }
+            .topbar-right .btn-icon-only:nth-of-type(2),
+            .topbar-right .account-trigger span,
+            .topbar-right .account-trigger svg { display: none; }
+            .topbar-right .btn-icon-only { width: 40px; height: 40px; }
+            .account-trigger { width: 40px; height: 40px; padding: 4px; }
+            .account-trigger img { width: 30px; height: 30px; }
+
+            .filter-ribbon {
+                top: 68px;
+                height: 54px;
+                padding: 7px 12px;
+                gap: 0;
+            }
+            .filter-row-top {
+                width: 100%;
+                flex-wrap: nowrap;
+                gap: 8px;
+            }
+            .filter-row-left {
+                width: 100%;
+                flex-wrap: nowrap;
+                gap: 7px;
+            }
+            .filter-row-left > .filter-divider-v,
+            .filter-row-bottom,
+            .radius-filters,
+            #category-pills .filter-pill:nth-of-type(n+6) { display: none; }
+
+            .filter-drawer-trigger-btn {
+                width: 42px;
+                min-width: 42px;
+                height: 40px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 10px;
+            }
+            .filter-drawer-trigger-btn span:not(.active-filter-badge) { display: none; }
+            .active-filter-badge { position: absolute; margin: -30px -30px 0 0; }
+
+            .category-pills {
+                display: flex;
+                flex: 1;
+                min-width: 0;
+                overflow-x: auto;
+                scrollbar-width: none;
+                white-space: nowrap;
+            }
+            .category-pills::-webkit-scrollbar { display: none; }
+            .category-pills .filter-pill {
+                height: 38px;
+                flex: 0 0 auto;
+                border-radius: 10px;
+                padding: 0 13px;
+                font-size: 0.78rem;
+            }
+
+            .discovery-layout {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .map-column {
+                position: relative;
+                order: -1;
+                height: 260px;
+                border: 0;
+                border-bottom: 1px solid var(--border);
+                box-shadow: none;
+            }
+            .listings-column { padding: 16px 12px 28px; }
+
+            .listings-header {
+                align-items: flex-end;
+                margin-bottom: 12px;
+            }
+            .listings-header h2 { font-size: 1.04rem; }
+            #results-subheading { max-width: 230px; }
+            #btn-scroll-sync,
+            .sort-select { display: none; }
+
+            .ai-insight-banner {
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 14px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .venue-card {
+                min-height: 0;
+                border-radius: 12px;
+                transform: none !important;
+            }
+            .venue-card:hover {
+                transform: none;
+                box-shadow: var(--shadow-md);
+            }
+            .venue-img-wrap { height: 168px; }
+            .venue-body { padding: 13px; }
+            .venue-name { font-size: 0.94rem; }
+            .venue-meta { font-size: 0.76rem; }
+            .venue-tags { padding-top: 8px; }
+
+            .ai-drawer {
+                right: 8px;
+                bottom: 8px;
+                width: calc(100vw - 16px);
+                height: min(520px, calc(100vh - 80px));
+                border-radius: 16px;
+            }
+            #floating-chat-trigger {
+                right: 14px;
+                bottom: 14px;
+                width: 52px;
+                height: 52px;
+                animation: none;
+            }
+
+            .modal-card { border-radius: 14px 14px 0 0; padding: 18px 14px; }
+            .modal-backdrop { align-items: flex-end; padding: 0; }
+            .site-footer { padding: 28px 16px; }
+        }
     </style>
 </head>
 <body>
@@ -1139,14 +1547,14 @@
 
                 <div class="category-pills" id="category-pills">
                     <button type="button" class="filter-pill active" data-category="all" onclick="setCategory('all', this)">Tất cả</button>
-                    <button type="button" class="filter-pill" data-category="Món Việt" onclick="setCategory('Món Việt', this)">🇻🇳 Món Việt</button>
-                    <button type="button" class="filter-pill" data-category="Cơm tấm" onclick="setCategory('Cơm tấm', this)">🍚 Cơm tấm</button>
-                    <button type="button" class="filter-pill" data-category="Món Chay" onclick="setCategory('Món Chay', this)">🌱 Đồ chay</button>
-                    <button type="button" class="filter-pill" data-category="BBQ Hàn Quốc" onclick="setCategory('BBQ Hàn Quốc', this)">🥩 Lẩu & BBQ</button>
-                    <button type="button" class="filter-pill" data-category="Hải Sản" onclick="setCategory('Hải Sản', this)">🦐 Hải sản</button>
-                    <button type="button" class="filter-pill" data-category="Món Nhật" onclick="setCategory('Món Nhật', this)">🍣 Món Nhật</button>
-                    <button type="button" class="filter-pill" data-category="Cà phê" onclick="setCategory('Cà phê', this)">☕ Cà phê / Trà</button>
-                    <button type="button" class="filter-pill" data-category="Món Âu" onclick="setCategory('Món Âu', this)">🍕 Món Âu</button>
+                    <button type="button" class="filter-pill" data-category="Món Việt" onclick="setCategory('Món Việt', this)">Món Việt</button>
+                    <button type="button" class="filter-pill" data-category="Cơm tấm" onclick="setCategory('Cơm tấm', this)">Cơm tấm</button>
+                    <button type="button" class="filter-pill" data-category="Món Chay" onclick="setCategory('Món Chay', this)">Đồ chay</button>
+                    <button type="button" class="filter-pill" data-category="BBQ Hàn Quốc" onclick="setCategory('BBQ Hàn Quốc', this)">Lẩu & BBQ</button>
+                    <button type="button" class="filter-pill" data-category="Hải Sản" onclick="setCategory('Hải Sản', this)">Hải sản</button>
+                    <button type="button" class="filter-pill" data-category="Món Nhật" onclick="setCategory('Món Nhật', this)">Món Nhật</button>
+                    <button type="button" class="filter-pill" data-category="Cà phê" onclick="setCategory('Cà phê', this)">Cà phê</button>
+                    <button type="button" class="filter-pill" data-category="Món Âu" onclick="setCategory('Món Âu', this)">Món Âu</button>
                 </div>
             </div>
 
@@ -1208,7 +1616,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="filter-pill active" id="btn-scroll-sync" onclick="toggleScrollSync()" title="Tự động làm nổi bật và di chuyển bản đồ theo quán đang xem">
-                        🔄 Đồng bộ khi cuộn
+                        Đồng bộ khi cuộn
                     </button>
                     <select class="sort-select" id="sort-mode" onchange="renderVenues()">
                         <option value="score">Sắp xếp: Độ phù hợp cao nhất</option>
@@ -1925,7 +2333,7 @@
             const btn = document.getElementById('btn-scroll-sync');
             if (btn) {
                 btn.classList.toggle('active', scrollSyncEnabled);
-                btn.innerText = scrollSyncEnabled ? '🔄 Đồng bộ khi cuộn' : '⏸️ Tạm tắt đồng bộ cuộn';
+                btn.innerText = scrollSyncEnabled ? 'Dõi quán khi cuộn' : 'Tạm dừng theo cuộn';
             }
         }
 
@@ -2696,6 +3104,7 @@
                 renderVenues();
                 return;
             }
+
             const filtered = venues.filter(v =>
                 v.name.toLowerCase().includes(val.toLowerCase()) ||
                 (v.cuisineLabel && v.cuisineLabel.toLowerCase().includes(val.toLowerCase()))
@@ -2948,6 +3357,33 @@
             🗺️ Bản đồ
         </button>
     </div>
+    <script>
+        function bindVenueCardTilt() {
+            if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+
+            document.querySelectorAll('.venue-card').forEach((card) => {
+                if (card.dataset.tiltBound) return;
+                card.dataset.tiltBound = 'true';
+
+                card.addEventListener('mousemove', (event) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = (event.clientX - rect.left) / rect.width - 0.5;
+                    const y = (event.clientY - rect.top) / rect.height - 0.5;
+                    card.style.transform = `rotateX(${(-y * 3).toFixed(2)}deg) rotateY(${(x * 4).toFixed(2)}deg) translateY(-4px)`;
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = '';
+                });
+            });
+        }
+
+        window.addEventListener('load', bindVenueCardTilt);
+        new MutationObserver(() => bindVenueCardTilt()).observe(document.getElementById('venues-grid') || document.body, {
+            childList: true,
+            subtree: true
+        });
+    </script>
     <script src="/js/guest-mode.js"></script>
     <script src="/js/ai-chat-map-sync.js"></script>
 </body>

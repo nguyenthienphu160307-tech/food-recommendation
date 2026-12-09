@@ -994,6 +994,184 @@
             font-size: 0.84rem; color: var(--text-secondary);
         }
         @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } }
+
+        @media (max-width: 768px) {
+            body {
+                background: #f6f7f4;
+            }
+
+            .topbar {
+                height: 68px;
+                min-height: 68px;
+                display: grid;
+                grid-template-columns: 42px minmax(0, 1fr) 42px;
+                gap: 8px;
+                padding: 8px 12px;
+                background: rgba(255, 255, 255, 0.96);
+            }
+
+            .topbar-left { gap: 0; }
+            .topbar-left .location-pill,
+            .topbar-right .btn-icon-only:nth-of-type(2),
+            .topbar-right .account-trigger span,
+            .topbar-right .account-trigger svg,
+            .logo span {
+                display: none;
+            }
+
+            .logo-mark {
+                width: 40px;
+                height: 40px;
+                border-radius: 11px;
+            }
+
+            .search-wrapper { min-width: 0; max-width: none; }
+            .search-bar {
+                height: 42px;
+                border-radius: 12px;
+                padding-left: 10px;
+                background: #f1f3ef;
+            }
+            .search-bar input {
+                min-width: 0;
+                padding: 0 6px;
+                font-size: 0.82rem;
+            }
+            .btn-ai-ask {
+                width: 38px;
+                height: 34px;
+                min-width: 38px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 9px;
+            }
+            .btn-ai-ask span { display: none; }
+            .btn-ai-ask::after { content: "AI"; font-size: 0.72rem; }
+
+            .topbar-right {
+                gap: 0;
+                width: 42px;
+            }
+            .topbar-right .btn-icon-only { display: none; }
+            .account-trigger {
+                width: 42px;
+                height: 42px;
+                padding: 5px;
+                border-radius: 50%;
+            }
+            .account-trigger img { width: 30px; height: 30px; }
+
+            .filter-ribbon {
+                top: 68px;
+                height: 54px;
+                min-height: 54px;
+                padding: 7px 12px;
+                gap: 0;
+                overflow: hidden;
+                background: rgba(255, 255, 255, 0.96);
+            }
+            .filter-row-top {
+                width: 100%;
+                flex-wrap: nowrap;
+                align-items: center;
+            }
+            .filter-row-left {
+                width: 100%;
+                flex-wrap: nowrap;
+                gap: 7px;
+            }
+            .filter-row-left > .filter-divider-v,
+            .filter-row-bottom,
+            .radius-filters {
+                display: none;
+            }
+
+            .filter-drawer-trigger-btn {
+                width: 42px;
+                min-width: 42px;
+                height: 40px;
+                padding: 0;
+                justify-content: center;
+                border-radius: 10px;
+                position: relative;
+            }
+            .filter-drawer-trigger-btn span:not(.active-filter-badge) { display: none; }
+
+            .category-pills {
+                display: flex;
+                flex: 1;
+                min-width: 0;
+                overflow-x: auto;
+                scrollbar-width: none;
+                white-space: nowrap;
+            }
+            .category-pills::-webkit-scrollbar { display: none; }
+            .category-pills .filter-pill {
+                height: 38px;
+                flex: 0 0 auto;
+                border-radius: 10px;
+                padding: 0 12px;
+                font-size: 0.78rem;
+            }
+            #category-pills .filter-pill:nth-of-type(n+7) { display: none; }
+
+            .discovery-layout {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+            }
+            .map-column { display: none; }
+
+            .listings-column { padding: 16px 12px 28px; }
+            .ai-insight-banner {
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 14px;
+            }
+            .listings-header {
+                align-items: flex-end;
+                margin-bottom: 12px;
+            }
+            .listings-header h2 { font-size: 1.04rem; }
+            #results-subheading { max-width: 220px; }
+            #btn-scroll-sync,
+            .sort-select { display: none; }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .venue-card {
+                border-radius: 12px;
+                transform: none !important;
+            }
+            .venue-img-wrap { height: 168px; }
+            .venue-body { padding: 13px; }
+            .venue-name { font-size: 0.94rem; }
+            .venue-meta { font-size: 0.76rem; }
+
+            .ai-drawer {
+                right: 8px;
+                bottom: 8px;
+                width: calc(100vw - 16px);
+                height: min(520px, calc(100vh - 80px));
+                border-radius: 16px;
+            }
+            #floating-chat-trigger {
+                right: 14px;
+                bottom: 14px;
+                width: 52px;
+                height: 52px;
+            }
+
+            .modal-backdrop { align-items: flex-end; padding: 0; }
+            .modal-card {
+                width: 100%;
+                max-height: 86vh;
+                border-radius: 14px 14px 0 0;
+                padding: 18px 14px;
+            }
+        }
         .footer-col h4 { color: var(--text-primary); font-size: 0.92rem; margin-bottom: 12px; }
         .footer-col p { line-height: 1.6; margin-bottom: 6px; }
         .footer-col a { display: block; color: var(--text-secondary); text-decoration: none; margin-bottom: 8px; }
@@ -1139,14 +1317,14 @@
 
                 <div class="category-pills" id="category-pills">
                     <button type="button" class="filter-pill active" data-category="all" onclick="setCategory('all', this)">Tất cả</button>
-                    <button type="button" class="filter-pill" data-category="Món Việt" onclick="setCategory('Món Việt', this)">🇻🇳 Món Việt</button>
-                    <button type="button" class="filter-pill" data-category="Cơm tấm" onclick="setCategory('Cơm tấm', this)">🍚 Cơm tấm</button>
-                    <button type="button" class="filter-pill" data-category="Món Chay" onclick="setCategory('Món Chay', this)">🌱 Đồ chay</button>
-                    <button type="button" class="filter-pill" data-category="BBQ Hàn Quốc" onclick="setCategory('BBQ Hàn Quốc', this)">🥩 Lẩu & BBQ</button>
-                    <button type="button" class="filter-pill" data-category="Hải Sản" onclick="setCategory('Hải Sản', this)">🦐 Hải sản</button>
-                    <button type="button" class="filter-pill" data-category="Món Nhật" onclick="setCategory('Món Nhật', this)">🍣 Món Nhật</button>
-                    <button type="button" class="filter-pill" data-category="Cà phê" onclick="setCategory('Cà phê', this)">☕ Cà phê / Trà</button>
-                    <button type="button" class="filter-pill" data-category="Món Âu" onclick="setCategory('Món Âu', this)">🍕 Món Âu</button>
+                    <button type="button" class="filter-pill" data-category="Món Việt" onclick="setCategory('Món Việt', this)">Món Việt</button>
+                    <button type="button" class="filter-pill" data-category="Cơm tấm" onclick="setCategory('Cơm tấm', this)">Cơm tấm</button>
+                    <button type="button" class="filter-pill" data-category="Món Chay" onclick="setCategory('Món Chay', this)">Đồ chay</button>
+                    <button type="button" class="filter-pill" data-category="BBQ Hàn Quốc" onclick="setCategory('BBQ Hàn Quốc', this)">Lẩu & BBQ</button>
+                    <button type="button" class="filter-pill" data-category="Hải Sản" onclick="setCategory('Hải Sản', this)">Hải sản</button>
+                    <button type="button" class="filter-pill" data-category="Món Nhật" onclick="setCategory('Món Nhật', this)">Món Nhật</button>
+                    <button type="button" class="filter-pill" data-category="Cà phê" onclick="setCategory('Cà phê', this)">Cà phê</button>
+                    <button type="button" class="filter-pill" data-category="Món Âu" onclick="setCategory('Món Âu', this)">Món Âu</button>
                 </div>
             </div>
 
@@ -1208,7 +1386,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="filter-pill active" id="btn-scroll-sync" onclick="toggleScrollSync()" title="Tự động làm nổi bật và di chuyển bản đồ theo quán đang xem">
-                        🔄 Đồng bộ khi cuộn
+                        Dõi quán khi cuộn
                     </button>
                     <select class="sort-select" id="sort-mode" onchange="renderVenues()">
                         <option value="score">Sắp xếp: Độ phù hợp cao nhất</option>
@@ -2131,14 +2309,14 @@
                             ${v.cuisineLabel || v.cuisine_type || v.category || "Nhà hàng"} • <strong style="color:var(--brand-red);">${distFormatted}</strong> (~${travelMins} phút) • ${priceMin.toLocaleString()}đ - ${priceMax.toLocaleString()}đ
                         </div>
                         <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                            📍 ${v.address}
+                            ${v.address}
                         </div>
                         <div class="venue-tags">
-                            ${(v.parking || v.has_parking) ? '<span class="venue-tag">🚗 Đỗ ô tô</span>' : ''}
-                            ${(v.private_room || v.has_private_room) ? '<span class="venue-tag">🚪 Phòng riêng</span>' : ''}
-                            ${(v.outdoor || v.has_outdoor) ? '<span class="venue-tag">🌿 Ngoài trời</span>' : ''}
-                            ${(v.pet_friendly || v.has_pet_friendly) ? '<span class="venue-tag">🐾 Thú cưng</span>' : ''}
-                            ${(v.vegetarian || v.vegetarian_support) ? '<span class="venue-tag">🌱 Món chay</span>' : ''}
+                            ${(v.parking || v.has_parking) ? '<span class="venue-tag">Đỗ ô tô</span>' : ''}
+                            ${(v.private_room || v.has_private_room) ? '<span class="venue-tag">Phòng riêng</span>' : ''}
+                            ${(v.outdoor || v.has_outdoor) ? '<span class="venue-tag">Ngoài trời</span>' : ''}
+                            ${(v.pet_friendly || v.has_pet_friendly) ? '<span class="venue-tag">Thú cưng</span>' : ''}
+                            ${(v.vegetarian || v.vegetarian_support) ? '<span class="venue-tag">Món chay</span>' : ''}
                         </div>
                     </div>
                 `;
